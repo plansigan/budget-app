@@ -69,7 +69,6 @@ describe('Things I Want to Buy (7-day cool-off)', () => {
     });
     expect(state.wantToBuyItems[0].reevaluateOn).toBe('2026-12-08');
 
-    const prevScore = state.disciplineScore;
     state = budgetReducer(state, {
       type: 'SKIP_WANT_TO_BUY',
       id,
@@ -77,7 +76,6 @@ describe('Things I Want to Buy (7-day cool-off)', () => {
     });
     expect(state.wantToBuyItems[0].status).toBe('skipped');
     expect(state.wantToBuyItems[0].resolvedAt).toBe('2026-12-02');
-    expect(state.disciplineScore).toBe(Math.min(999, prevScore + 15));
 
     state = budgetReducer(state, { type: 'DELETE_WANT_TO_BUY', id });
     expect(state.wantToBuyItems).toHaveLength(0);

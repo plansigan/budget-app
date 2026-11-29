@@ -161,7 +161,6 @@ describe('hardening & edge-case guarantees', () => {
         payday2: -4,
       },
       cashOnHand: -250,
-      disciplineScore: 100,
       lastBackupAt: 'invalid-date',
       entries: 'corrupted' as unknown as TransactionEntry[],
       banks: null as unknown as PersistedBudgetState['banks'],
@@ -172,7 +171,6 @@ describe('hardening & edge-case guarantees', () => {
     expect(sanitized.settings.payday1).toBe(31);
     expect(sanitized.settings.payday2).toBe(1);
     expect(sanitized.cashOnHand).toBe(0);
-    expect(sanitized.disciplineScore).toBe(700);
     expect(sanitized.lastBackupAt).toBeUndefined();
     expect(sanitized.entries).toEqual([]);
     expect(Array.isArray(sanitized.banks)).toBe(true);
@@ -237,7 +235,6 @@ describe('hardening & edge-case guarantees', () => {
     const richState: PersistedBudgetState = {
       ...createNewUserState('2026-11-20'),
       hasCompletedOnboarding: true,
-      hasSeenTutorial: true,
       lastBackupAt: '2026-11-20T09:00:00.000Z',
       billItems: [
         {

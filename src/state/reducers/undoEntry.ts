@@ -12,7 +12,6 @@ export const handleUndoEntryAction: SliceReducer = (state, action) => {
 
   let nextSaved = state.monthlySaved;
   let nextRollover = state.rolloverBalance;
-  let nextScore = state.disciplineScore;
   let nextTreats = state.treats;
   let nextInstallments = state.installments;
   let nextSinkingFunds = state.sinkingFunds;
@@ -87,15 +86,10 @@ export const handleUndoEntryAction: SliceReducer = (state, action) => {
       0,
       roundCurrency(state.monthlySaved - freshTarget.amount)
     );
-    nextScore = Math.max(700, state.disciplineScore - 10);
   } else if (
     freshTarget.type === 'treat_direct' ||
     freshTarget.type === 'impulse_skipped'
   ) {
-    nextScore = Math.max(
-      700,
-      state.disciplineScore - (freshTarget.type === 'treat_direct' ? 10 : 15)
-    );
     if (
       freshTarget.treatId &&
       state.treats.some((t) => t.id === freshTarget.treatId)
@@ -122,12 +116,6 @@ export const handleUndoEntryAction: SliceReducer = (state, action) => {
       );
     }
   } else if (freshTarget.type === 'midnight_split') {
-    const scorePenalty =
-      !freshTarget.isAutoRollover &&
-      typeof freshTarget.savingsDelta === 'number'
-        ? 20
-        : 10;
-    nextScore = Math.max(700, state.disciplineScore - scorePenalty);
     if (typeof freshTarget.rolloverDelta === 'number') {
       nextRollover = Math.max(
         0,
@@ -190,7 +178,6 @@ export const handleUndoEntryAction: SliceReducer = (state, action) => {
           roundCurrency(nextSaved - freshTarget.savingsDelta)
         );
       }
-      nextScore = Math.max(700, nextScore - 15);
       if (
         !freshTarget.dateKey ||
         state.lastPaydayCheckInKey === freshTarget.dateKey
@@ -453,7 +440,6 @@ export const handleUndoEntryAction: SliceReducer = (state, action) => {
     lastPaydayCheckInKey: nextLastPaydayCheckInKey,
     monthlySaved: nextSaved,
     rolloverBalance: nextRollover,
-    disciplineScore: nextScore,
     treats: nextTreats,
     wantToBuyItems: nextWantToBuy,
     installments: nextInstallments,

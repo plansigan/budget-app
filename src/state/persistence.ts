@@ -298,7 +298,6 @@ export function normalizePersistedState(
           monthlyIncome: roundCurrency(safeNum(a.monthlyIncome, 0, 0)),
           monthlySavingsGoal: roundCurrency(safeNum(a.monthlySavingsGoal, 0, 0)),
           streakDays: Math.round(safeNum(a.streakDays, 0, 0)),
-          disciplineScore: Math.round(safeNum(a.disciplineScore, 800, 700, 999)),
           topCategoryLabel:
             typeof a.topCategoryLabel === 'string' && a.topCategoryLabel
               ? a.topCategoryLabel
@@ -462,7 +461,6 @@ export function normalizePersistedState(
   return {
     ...base,
     hasCompletedOnboarding: Boolean(raw.hasCompletedOnboarding),
-    hasSeenTutorial: Boolean(raw.hasSeenTutorial),
     privacyMode: Boolean(raw.privacyMode),
     themeMode:
       raw.themeMode === 'light' ||
@@ -494,15 +492,11 @@ export function normalizePersistedState(
         : getTodayKey(),
     streakDays: Math.round(safeNum(raw.streakDays, 0, 0)),
     bufferShields: Math.round(safeNum(raw.bufferShields, 0, 0)),
-    disciplineScore: Math.round(safeNum(raw.disciplineScore, 800, 700, 999)),
     activeTreatId: validActiveTreatId,
     treats: normalizedTreats,
     wantToBuyItems: normalizedWantToBuy,
     entries: normalizedEntries,
     monthlyArchives: normalizedArchives,
-    unlockedMilestones: Array.isArray(raw.unlockedMilestones)
-      ? raw.unlockedMilestones.filter((m): m is string => typeof m === 'string')
-      : [],
     lastBackupAt:
       typeof raw.lastBackupAt === 'string' &&
       !Number.isNaN(Date.parse(raw.lastBackupAt))

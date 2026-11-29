@@ -2,7 +2,6 @@ import React, {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useReducer,
   useRef,
@@ -30,7 +29,6 @@ import {
   BankAccount,
   BillItem,
   BudgetSettings,
-  CardTier,
   CreditCardAccount,
   DaySummary,
   DebtItem,
@@ -42,15 +40,9 @@ import {
   TransactionEntry,
   TreatVaultItem,
   WantToBuyItem,
-  getCardTier,
 } from '../types/budget';
-import { triggerCelebrationHaptic, triggerLightHaptic } from '../utils/haptics';
+import { triggerLightHaptic } from '../utils/haptics';
 import { formatPesoDisplay } from '../utils/numberFormat';
-import {
-  ALL_MILESTONES,
-  MilestoneDefinition,
-  detectNextUnlockedMilestone,
-} from '../utils/savingsCoach';
 import { formatEntryDateLocal } from '../utils/transactionDisplay';
 import { useToastActions } from './ToastContext';
 import { useDailyActions } from './actions/useDailyActions';
@@ -75,7 +67,6 @@ export interface ThemePrefsContextValue {
 
 export type BudgetActionsContextValue = {
   setSelectedDateKey: (dateKey: string) => void;
-  dismissMilestone: () => void;
   togglePrivacyMode: () => void;
   setThemeMode: (mode: ThemeMode) => void;
 } & ReturnType<typeof useDailyActions> &
@@ -119,17 +110,12 @@ export interface GoalsContextValue {
   monthlyArchives: MonthlyArchiveSnapshot[];
   streakDays: number;
   bufferShields: number;
-  disciplineScore: number;
-  cardTier: CardTier;
-  unlockedMilestones: string[];
-  pendingMilestone: MilestoneDefinition | null;
 }
 
 export interface SystemStatusContextValue {
   isHydrated: boolean;
   hasCompletedOnboarding: boolean;
   isEditingOnboarding: boolean;
-  hasSeenTutorial: boolean;
   lastBackupAt?: string;
   lastAutoSnapshotAt?: string;
   autoSnapshotCount: number;
@@ -168,8 +154,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
   selectedDateKeyRef.current = selectedDateKey;
 
   const [isEditingOnboarding, setIsEditingOnboarding] = useState(false);
-  const [pendingMilestone, setPendingMilestone] =
-    useState<MilestoneDefinition | null>(null);
 
   const lifecycle = useBudgetLifecycle({
     state,
@@ -283,52 +267,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
     [getDaySummary, selectedDateKey]
   );
 
-  useEffect(() => {
-    if (
-      !isHydrated ||
-      !state.hasCompletedOnboarding ||
-      !state.hasSeenTutorial ||
-      pendingMilestone ||
-      state.unlockedMilestones.length >= ALL_MILESTONES.length
-    ) {
-      return;
-    }
-
-    const nextMilestone = detectNextUnlockedMilestone(
-      {
-        settings: state.settings,
-        monthlySaved: state.monthlySaved,
-        treats: state.treats,
-        entries: state.entries,
-        streakDays: state.streakDays,
-      },
-      state.unlockedMilestones
-    );
-
-    if (nextMilestone) {
-      triggerCelebrationHaptic();
-      dispatch({ type: 'UNLOCK_MILESTONE', milestoneId: nextMilestone.id });
-      setPendingMilestone(nextMilestone);
-    }
-  }, [
-    isHydrated,
-    state.hasCompletedOnboarding,
-    state.hasSeenTutorial,
-    state.monthlySaved,
-    state.streakDays,
-    state.entries,
-    state.treats,
-    state.unlockedMilestones,
-    state.settings,
-    pendingMilestone,
-    dispatch,
-  ]);
-
-  const dismissMilestone = useCallback(() => {
-    triggerLightHaptic();
-    setPendingMilestone(null);
-  }, []);
-
   const togglePrivacyMode = useCallback(() => {
     triggerLightHaptic();
     dispatch({ type: 'TOGGLE_PRIVACY_MODE' });
@@ -372,7 +310,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
     snapshotDirtyRef,
     showToast,
     setIsEditingOnboarding,
-    setPendingMilestone,
     setSelectedDateKeyState,
     setAutoSnapshotCount,
     setLastAutoSnapshotAt,
@@ -387,7 +324,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
     );
   }, [state.treats, state.activeTreatId]);
 
-  const cardTier = getCardTier(state.disciplineScore);
   const shade = useMemo(
     () => resolveThemeShade(state.themeMode, systemColorScheme),
     [state.themeMode, systemColorScheme]
@@ -398,7 +334,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
       isHydrated,
       hasCompletedOnboarding: state.hasCompletedOnboarding,
       isEditingOnboarding,
-      hasSeenTutorial: state.hasSeenTutorial,
       lastBackupAt: state.lastBackupAt,
       lastAutoSnapshotAt,
       autoSnapshotCount,
@@ -408,7 +343,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
       isHydrated,
       state.hasCompletedOnboarding,
       isEditingOnboarding,
-      state.hasSeenTutorial,
       state.lastBackupAt,
       lastAutoSnapshotAt,
       autoSnapshotCount,
@@ -438,7 +372,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
   const actionsValue = useMemo<BudgetActionsContextValue>(
     () => ({
       setSelectedDateKey,
-      dismissMilestone,
       togglePrivacyMode,
       setThemeMode,
       ...dailyActions,
@@ -450,7 +383,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
     }),
     [
       setSelectedDateKey,
-      dismissMilestone,
       togglePrivacyMode,
       setThemeMode,
       dailyActions,
@@ -529,10 +461,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
       monthlyArchives: state.monthlyArchives,
       streakDays: state.streakDays,
       bufferShields: state.bufferShields,
-      disciplineScore: state.disciplineScore,
-      cardTier,
-      unlockedMilestones: state.unlockedMilestones,
-      pendingMilestone,
     }),
     [
       state.treats,
@@ -543,10 +471,6 @@ export const BudgetProvider: React.FC<{ children: React.ReactNode }> = ({
       state.monthlyArchives,
       state.streakDays,
       state.bufferShields,
-      state.disciplineScore,
-      cardTier,
-      state.unlockedMilestones,
-      pendingMilestone,
     ]
   );
 

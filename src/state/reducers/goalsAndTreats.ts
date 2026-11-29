@@ -15,15 +15,6 @@ import { SliceReducer } from './types';
 
 export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
   switch (action.type) {
-    case 'UNLOCK_MILESTONE':
-      if (state.unlockedMilestones.includes(action.milestoneId)) {
-        return state;
-      }
-      return {
-        ...state,
-        unlockedMilestones: [...state.unlockedMilestones, action.milestoneId],
-      };
-
     case 'BOOST_SAVINGS_GOAL': {
       if (!Number.isFinite(action.delta)) return state;
       const cleanDelta = roundCurrency(Math.max(0, action.delta));
@@ -77,7 +68,6 @@ export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
         checkedInToday: checkIn.checkedInToday,
         streakDays: checkIn.streakDays,
         bufferShields: checkIn.bufferShields,
-        disciplineScore: Math.min(999, state.disciplineScore + 10),
         treats: state.treats.map((t) =>
           t.id === activeUnclaimed.id
             ? {
@@ -102,7 +92,6 @@ export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
       const nextUnclaimed = updatedTreats.find((t) => !t.claimed);
       return {
         ...state,
-        disciplineScore: Math.min(999, state.disciplineScore + 25),
         treats: updatedTreats,
         activeTreatId: nextUnclaimed ? nextUnclaimed.id : state.activeTreatId,
       };
@@ -277,7 +266,6 @@ export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
 
       return {
         ...state,
-        disciplineScore: Math.min(999, state.disciplineScore + 15),
         wantToBuyItems: items.map((w) =>
           w.id === action.id
             ? { ...w, status: 'skipped', resolvedAt: todayKey }

@@ -23,7 +23,6 @@ function makeBaseState(overrides: Partial<PersistedBudgetState> = {}): Persisted
     monthlySaved: 1000,
     streakDays: 6,
     bufferShields: 1,
-    disciplineScore: 760,
     ...overrides,
   };
 }
@@ -67,7 +66,6 @@ describe('applyMidnightRollover', () => {
     expect(res.nextState.treats[0].fromRollovers).toBe(300);
     expect(res.nextState.streakDays).toBe(7);
     expect(res.nextState.bufferShields).toBe(2); // earned shield at 7-day milestone
-    expect(res.nextState.disciplineScore).toBe(770);
     expect(res.nextState.lastActiveDate).toBe('2026-04-11');
     expect(res.nextState.entries[0]).toMatchObject({
       type: 'midnight_split',
@@ -145,7 +143,6 @@ describe('applyMidnightRollover', () => {
           monthlyIncome: 30000,
           monthlySavingsGoal: 5000,
           streakDays: 1,
-          disciplineScore: 760,
           topCategoryLabel: 'None',
           topCategoryAmount: 0,
           topSourceLabel: 'None',

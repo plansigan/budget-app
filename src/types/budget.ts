@@ -47,12 +47,6 @@ export interface WantToBuyItem {
   sinkingFundId?: string;
 }
 
-export type CardTier =
-  | 'Matte Slate'
-  | 'Brushed Silver'
-  | 'Velvet Amethyst'
-  | 'Obsidian Titanium';
-
 export type SpendCategoryKey =
   | 'cafe'
   | 'food'
@@ -121,7 +115,6 @@ export interface MonthlyArchiveSnapshot {
   monthlyIncome: number;
   monthlySavingsGoal: number;
   streakDays: number;
-  disciplineScore: number;
   topCategoryLabel: string;
   topCategoryAmount: number;
   topSourceLabel: string;
@@ -214,16 +207,6 @@ export interface DaySummary {
   savedOrSkipped: number;
   safeRemaining: number;
   entriesCount: number;
-}
-
-/**
- * Returns the card tier corresponding to the user's current Discipline Score.
- */
-export function getCardTier(score: number): CardTier {
-  if (score >= 920) return 'Obsidian Titanium';
-  if (score >= 840) return 'Velvet Amethyst';
-  if (score >= 780) return 'Brushed Silver';
-  return 'Matte Slate';
 }
 
 /**

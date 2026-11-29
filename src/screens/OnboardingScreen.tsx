@@ -48,7 +48,7 @@ export const OnboardingScreen: React.FC = () => {
   const { shade, privacyMode } = useThemePrefs();
   const { settings, billItems } = useDailyBudget();
   const { cashOnHand } = useWallet();
-  const { disciplineScore, cardTier, treats } = useGoals();
+  const { treats } = useGoals();
   const { isEditingOnboarding } = useSystemStatus();
   const { completeOnboarding, cancelReopenedOnboarding } = useBudgetActions();
 
@@ -338,8 +338,6 @@ export const OnboardingScreen: React.FC = () => {
               isEditingOnboarding={isEditingOnboarding}
               localCashText={localCashText}
               onChangeLocalCashText={setLocalCashText}
-              cardTier={cardTier}
-              disciplineScore={disciplineScore}
             />
           </FadeSlideIn>
         </ScrollView>

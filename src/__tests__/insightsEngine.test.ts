@@ -139,7 +139,6 @@ describe('insightsEngine & transactionDisplay', () => {
       monthlySaved: 8000,
       entries,
       streakDays: 9,
-      disciplineScore: 840,
       monthKey: '2026-04',
       privacyMode: false,
     });
@@ -160,7 +159,6 @@ describe('insightsEngine & transactionDisplay', () => {
       monthlySaved: 8000,
       entries,
       streakDays: 9,
-      disciplineScore: 840,
       monthKey: '2026-04',
       privacyMode: true,
     });

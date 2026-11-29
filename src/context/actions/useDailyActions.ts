@@ -13,7 +13,6 @@ import {
   triggerSuccessHaptic,
 } from '../../utils/haptics';
 import { formatPeso } from '../../utils/numberFormat';
-import { formatEntryDateLocal } from '../../utils/transactionDisplay';
 import { ActionHookDeps } from './types';
 
 export function useDailyActions({
@@ -144,44 +143,6 @@ export function useDailyActions({
     }
   }, [dispatch, stateRef, selectedDateKeyRef, getDaySummaryRef, showToast]);
 
-  const simulateMidnightSplit = useCallback(() => {
-    const current = stateRef.current;
-    const today = getTodayKey();
-    const alreadyRolledToday = current.entries.some(
-      (e) =>
-        e.type === 'midnight_split' &&
-        e.isAutoRollover &&
-        formatEntryDateLocal(e, current.lastActiveDate) === today
-    );
-    if (alreadyRolledToday) {
-      triggerLightHaptic();
-      showToast(
-        'Already tested 50/50 Midnight Split today. Undo it in Activity to re-test.',
-        false
-      );
-      return;
-    }
-
-    const todaySummary = getDaySummaryRef.current(today);
-    const currentSafe = Math.max(0, todaySummary.safeRemaining);
-    if (currentSafe <= 0) {
-      triggerLightHaptic();
-      showToast('No Safe-to-Spend left today to split.', false);
-      return;
-    }
-
-    const vaultAdded = roundCurrency(currentSafe * 0.5);
-    const rolloverNext = roundCurrency(currentSafe - vaultAdded);
-
-    triggerSuccessHaptic();
-    dispatch({ type: 'APPLY_ROLLOVER', newDateKey: today });
-
-    showToast(
-      `🌙 50/50 Split: +${formatPeso(vaultAdded)} & +${formatPeso(rolloverNext)} rollover!`,
-      true
-    );
-  }, [dispatch, stateRef, getDaySummaryRef, showToast]);
-
   const undoEntry = useCallback(
     (entryId: string) => {
       const current = stateRef.current;
@@ -238,7 +199,6 @@ export function useDailyActions({
       logSpend,
       saveToJar,
       bankTodaySurplus,
-      simulateMidnightSplit,
       undoEntry,
       editEntry,
     }),
@@ -246,7 +206,6 @@ export function useDailyActions({
       logSpend,
       saveToJar,
       bankTodaySurplus,
-      simulateMidnightSplit,
       undoEntry,
       editEntry,
     ]

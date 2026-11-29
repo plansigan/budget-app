@@ -330,7 +330,6 @@ export const handleWalletAndAccountsAction: SliceReducer = (state, action) => {
           : state.banks,
         envelopes: nextEnvelopes,
         monthlySaved: roundCurrency(state.monthlySaved + cleanSavings),
-        disciplineScore: Math.min(999, state.disciplineScore + 15),
         lastPaydayCheckInKey: targetDateKey,
         entries: [entry, ...state.entries],
       };

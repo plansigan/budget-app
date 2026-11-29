@@ -22,7 +22,6 @@ const RECOVERY_CLEAR_ACTIONS = new Set<BudgetAction['type']>([
   'COMPLETE_ONBOARDING',
   'RESTORE_BACKUP',
   'RESET_NEW_USER',
-  'RESET_DEMO',
 ]);
 
 export function useBudgetLifecycle(params: {

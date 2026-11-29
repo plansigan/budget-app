@@ -1,6 +1,6 @@
 import { BudgetSettings, TreatVaultItem } from '../../types/budget';
 import { roundCurrency, sumBills } from '../budgetMath';
-import { createDemoState, createNewUserState } from '../defaults';
+import { createNewUserState } from '../defaults';
 import { normalizePersistedState } from '../persistence';
 import { makeUid } from './helpers';
 import { SliceReducer } from './types';
@@ -84,7 +84,6 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
       return {
         ...state,
         hasCompletedOnboarding: true,
-        hasSeenTutorial: false,
         lastPaydayCheckInKey: '',
         billItems: nextBills,
         cashOnHand: Math.max(0, roundCurrency(params.cashOnHand)),
@@ -94,7 +93,6 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
         checkedInToday: false,
         streakDays: 0,
         bufferShields: 0,
-        disciplineScore: 800,
         entries: [],
         monthlyArchives: [],
         activeTreatId: nextActiveTreatId,
@@ -104,7 +102,6 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
         envelopes: [],
         sinkingFunds: [],
         debts: [],
-        unlockedMilestones: [],
         lastPaymentSourceId: undefined,
       };
     }
@@ -115,17 +112,8 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
     case 'CANCEL_REOPENED_ONBOARDING':
       return { ...state, hasCompletedOnboarding: true };
 
-    case 'COMPLETE_TUTORIAL':
-      return { ...state, hasSeenTutorial: true };
-
-    case 'OPEN_TUTORIAL':
-      return { ...state, hasSeenTutorial: false };
-
     case 'RESET_NEW_USER':
       return createNewUserState(action.todayKey);
-
-    case 'RESET_DEMO':
-      return createDemoState(action.todayKey);
 
     case 'TOGGLE_PRIVACY_MODE':
       return { ...state, privacyMode: !state.privacyMode };
