@@ -78,7 +78,6 @@ export function applyMidnightRollover(
     }
   }
 
-  const nextScore = Math.min(999, prev.disciplineScore + (unspent > 0 ? 10 : 0));
   const treatAllocation = allocateToTreatWithSpill(
     prev.treats,
     prev.activeTreatId,
@@ -128,7 +127,6 @@ export function applyMidnightRollover(
       monthlySaved: nextMonthlySaved,
       entries: nextEntries,
       streakDays: nextStreak,
-      disciplineScore: nextScore,
       monthKey: prevMonthKey,
       now: prevDateObj,
     });
@@ -141,7 +139,6 @@ export function applyMidnightRollover(
       monthlyIncome: prev.settings.monthlyIncome,
       monthlySavingsGoal: prev.settings.monthlySavingsGoal,
       streakDays: wrap.streakDays,
-      disciplineScore: wrap.disciplineScore,
       topCategoryLabel: wrap.topCategoryLabel,
       topCategoryAmount: wrap.topCategoryAmount,
       topSourceLabel: wrap.topSourceLabel,
@@ -167,7 +164,6 @@ export function applyMidnightRollover(
       lastActiveDate: newDateKey,
       streakDays: nextStreak,
       bufferShields: nextShields,
-      disciplineScore: nextScore,
       treats: nextTreats,
       entries: nextEntries,
       monthlyArchives: nextArchives,

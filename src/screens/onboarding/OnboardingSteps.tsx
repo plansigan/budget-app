@@ -46,8 +46,6 @@ interface OnboardingStepsProps {
   isEditingOnboarding: boolean;
   localCashText: string;
   onChangeLocalCashText: (formatted: string) => void;
-  cardTier: string;
-  disciplineScore: number;
 }
 
 /**
@@ -83,8 +81,6 @@ export const OnboardingSteps: React.FC<OnboardingStepsProps> = ({
   isEditingOnboarding,
   localCashText,
   onChangeLocalCashText,
-  cardTier,
-  disciplineScore,
 }) => {
   if (step === 1) {
     return (
@@ -383,7 +379,7 @@ export const OnboardingSteps: React.FC<OnboardingStepsProps> = ({
               style={[styles.tierDot, { backgroundColor: '#FFFFFF' }]}
             />
             <Text style={[styles.tierText, { color: shade.heroMuted }]}>
-              {cardTier.toUpperCase()} TIER
+              DAILY BUDGET PREVIEW
             </Text>
           </View>
           <View
@@ -414,7 +410,7 @@ export const OnboardingSteps: React.FC<OnboardingStepsProps> = ({
             ? `First Treat: ${treatName.trim()} (${maskOnEdit(
                 parsedTreatTarget
               )})`
-            : `${existingTreatsCount} / 3 Treats • Score ${disciplineScore}`}
+            : `${existingTreatsCount} / 3 Treats`}
         </Text>
       </View>
     </View>

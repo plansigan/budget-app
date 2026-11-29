@@ -60,7 +60,6 @@ describe('Phase 4 features', () => {
         monthlyIncome: 35000,
         monthlySavingsGoal: 5000,
         streakDays: 14,
-        disciplineScore: 845,
         topCategoryLabel: 'Food',
         topCategoryAmount: 5400,
         topSourceLabel: 'GCash',
@@ -267,7 +266,6 @@ describe('Phase 4 features', () => {
 
       expect(state.banks[0].balance).toBe(startBankBal + 17500);
       expect(state.monthlySaved).toBe(2500);
-      expect(state.disciplineScore).toBe(815);
       expect(state.lastPaydayCheckInKey).toBe('2026-04-15');
       expect(state.entries[0]).toMatchObject({
         type: 'wallet_deposit',
@@ -276,14 +274,13 @@ describe('Phase 4 features', () => {
         amount: 17500,
       });
 
-      // Undo reverses bank balance, monthlySaved, disciplineScore, and lastPaydayCheckInKey
+      // Undo reverses bank balance, monthlySaved, and lastPaydayCheckInKey
       state = budgetReducer(state, {
         type: 'UNDO_ENTRY',
         entryId: state.entries[0].id,
       });
       expect(state.banks[0].balance).toBe(startBankBal);
       expect(state.monthlySaved).toBe(0);
-      expect(state.disciplineScore).toBe(800);
       expect(state.lastPaydayCheckInKey).toBe('');
 
       // Dismiss updates lastPaydayCheckInKey without changing wallet balances

@@ -36,7 +36,7 @@ const MonthlyWrapUpModalContent: React.FC<
   const { shade, privacyMode } = useThemePrefs();
   const { showToast } = useToastActions();
   const { settings, entries } = useDailyBudget();
-  const { monthlySaved, streakDays, disciplineScore } = useGoals();
+  const { monthlySaved, streakDays } = useGoals();
 
   const report = useMemo(
     () =>
@@ -47,18 +47,9 @@ const MonthlyWrapUpModalContent: React.FC<
             monthlySaved,
             entries,
             streakDays,
-            disciplineScore,
             privacyMode,
           }),
-    [
-      archiveSnapshot,
-      settings,
-      monthlySaved,
-      entries,
-      streakDays,
-      disciplineScore,
-      privacyMode,
-    ]
+    [archiveSnapshot, settings, monthlySaved, entries, streakDays, privacyMode]
   );
 
   const mask = (amt: number) => formatPesoDisplay(amt, privacyMode);
@@ -214,12 +205,12 @@ const MonthlyWrapUpModalContent: React.FC<
               style={[styles.statBox, { backgroundColor: shade.heroSurface }]}
             >
               <Text style={[styles.statLabel, { color: shade.heroMuted }]}>
-                STREAK & SCORE
+                STREAK
               </Text>
               <View style={styles.inlineRow}>
                 <AppIcon name="zap" size={15} color={shade.heroAmber} />
                 <Text style={[styles.statVal, { color: shade.heroText }]}>
-                  {report.streakDays}d • {report.disciplineScore}
+                  {report.streakDays}d
                 </Text>
               </View>
             </View>

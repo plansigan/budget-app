@@ -21,7 +21,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { AchievementModal } from './src/components/AchievementModal';
 import {
   FadeSlideIn,
   ScalePressable,
@@ -37,14 +36,8 @@ const AppGuideFaqModal = lazy(() =>
     default: m.AppGuideFaqModal,
   }))
 );
-const InteractiveTutorialModal = lazy(() =>
-  import('./src/components/InteractiveTutorialModal').then((m) => ({
-    default: m.InteractiveTutorialModal,
-  }))
-);
 import {
   BudgetProvider,
-  useBudgetActions,
   useSystemStatus,
   useThemePrefs,
 } from './src/context/BudgetContext';
@@ -65,10 +58,9 @@ import {
 } from './src/utils/webHashRouter';
 
 const AppShell: React.FC = () => {
-  const { isHydrated, hasCompletedOnboarding, hasSeenTutorial } =
+  const { isHydrated, hasCompletedOnboarding } =
     useSystemStatus();
   const { shade } = useThemePrefs();
-  const { openTutorial } = useBudgetActions();
   const { pwaUpdateReady, dismissUpdate, reloadForUpdate } = usePwaUpdate();
 
   const initialRoute = useMemo<HashRoute>(() => {
@@ -409,24 +401,14 @@ const AppShell: React.FC = () => {
         onSelectTab={switchTab}
       />
 
-      {!hasSeenTutorial && (
-        <Suspense fallback={null}>
-          <InteractiveTutorialModal />
-        </Suspense>
-      )}
       {showFaq && (
         <Suspense fallback={null}>
           <AppGuideFaqModal
             visible={showFaq}
             onClose={() => setShowFaq(false)}
-            onReplayQuickGuide={() => {
-              setShowFaq(false);
-              openTutorial();
-            }}
           />
         </Suspense>
       )}
-      <AchievementModal onNavigateTab={(tab) => switchTab(tab)} />
     </View>
   );
 

@@ -21,7 +21,6 @@ import { BaseModal } from './BaseModal';
 interface AppGuideFaqModalProps {
   visible: boolean;
   onClose: () => void;
-  onReplayQuickGuide: () => void;
 }
 
 const CATEGORY_LABEL_MAP = FAQ_CATEGORIES.reduce<Record<string, string>>(
@@ -34,7 +33,7 @@ const CATEGORY_LABEL_MAP = FAQ_CATEGORIES.reduce<Record<string, string>>(
 
 const AppGuideFaqModalContent: React.FC<
   Omit<AppGuideFaqModalProps, 'visible'>
-> = ({ onClose, onReplayQuickGuide }) => {
+> = ({ onClose }) => {
   const { shade } = useThemePrefs();
 
   const [query, setQuery] = useState('');
@@ -317,30 +316,6 @@ const AppGuideFaqModalContent: React.FC<
                 );
               })
             )}
-
-            {/* Subtle Footer Link to Replay One-Time Quick Guide */}
-            <View
-              style={[styles.footerBox, { borderTopColor: shade.border }]}
-            >
-              <Text style={[styles.footerHint, { color: shade.muted }]}>
-                Want the quick visual walkthrough?
-              </Text>
-              <ScalePressable
-                onPress={() => {
-                  triggerLightHaptic();
-                  onReplayQuickGuide();
-                }}
-                hitSlop={6}
-                style={styles.replayLinkBtn}
-              >
-                <AppIcon name="compass" size={13} color={shade.dopamine} />
-                <Text
-                  style={[styles.replayLinkText, { color: shade.dopamine }]}
-                >
-                  Replay 4-step Quick Guide
-                </Text>
-              </ScalePressable>
-            </View>
           </ScrollView>
     </BaseModal>
   );

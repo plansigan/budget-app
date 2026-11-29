@@ -55,7 +55,6 @@ export interface MonthlyWrapUpReport {
   totalSaved: number;
   savingsRatePct: number;
   streakDays: number;
-  disciplineScore: number;
   topCategoryLabel: string;
   topCategoryAmount: number;
   topSourceLabel: string;
@@ -371,7 +370,6 @@ function buildWrapUpShareText(params: {
   totalSpent: number;
   savingsRatePct: number;
   streakDays: number;
-  disciplineScore: number;
   topCategoryLabel: string;
   privacyMode?: boolean;
 }): string {
@@ -382,7 +380,6 @@ function buildWrapUpShareText(params: {
     totalSpent,
     savingsRatePct,
     streakDays,
-    disciplineScore,
     topCategoryLabel,
     privacyMode,
   } = params;
@@ -390,14 +387,14 @@ function buildWrapUpShareText(params: {
     ? [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${grade})`,
         `Savings Rate: ${savingsRatePct}% of income`,
-        `Streak: ${streakDays} days • Score: ${disciplineScore}`,
+        `Streak: ${streakDays} days`,
         `Top category: ${topCategoryLabel}`,
       ].join('\n')
     : [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${grade})`,
         `Saved: ${formatPeso(totalSaved)} (${savingsRatePct}% of income)`,
         `Spent: ${formatPeso(totalSpent)}`,
-        `Streak: ${streakDays} days • Score: ${disciplineScore}`,
+        `Streak: ${streakDays} days`,
         `Top category: ${topCategoryLabel}`,
       ].join('\n');
 }
@@ -410,7 +407,6 @@ export function computeMonthlyWrapUp(params: {
   monthlySaved: number;
   entries: TransactionEntry[];
   streakDays: number;
-  disciplineScore: number;
   monthKey?: string;
   now?: Date;
   privacyMode?: boolean;
@@ -518,7 +514,6 @@ export function computeMonthlyWrapUp(params: {
     totalSpent,
     savingsRatePct,
     streakDays: params.streakDays,
-    disciplineScore: params.disciplineScore,
     topCategoryLabel,
     privacyMode: params.privacyMode,
   });
@@ -529,7 +524,6 @@ export function computeMonthlyWrapUp(params: {
     totalSaved,
     savingsRatePct,
     streakDays: params.streakDays,
-    disciplineScore: params.disciplineScore,
     topCategoryLabel,
     topCategoryAmount,
     topSourceLabel,
@@ -571,7 +565,6 @@ export function buildWrapUpFromArchive(
     totalSpent: snapshot.totalSpent,
     savingsRatePct: snapshot.savingsRatePct,
     streakDays: snapshot.streakDays,
-    disciplineScore: snapshot.disciplineScore,
     topCategoryLabel: snapshot.topCategoryLabel,
     privacyMode,
   });
@@ -582,7 +575,6 @@ export function buildWrapUpFromArchive(
     totalSaved: snapshot.totalSaved,
     savingsRatePct: snapshot.savingsRatePct,
     streakDays: snapshot.streakDays,
-    disciplineScore: snapshot.disciplineScore,
     topCategoryLabel: snapshot.topCategoryLabel,
     topCategoryAmount: snapshot.topCategoryAmount,
     topSourceLabel: snapshot.topSourceLabel,

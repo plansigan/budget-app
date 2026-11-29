@@ -117,7 +117,6 @@ export const handleDailyActions: SliceReducer = (state, action) => {
         checkedInToday: checkIn.checkedInToday,
         streakDays: checkIn.streakDays,
         bufferShields: checkIn.bufferShields,
-        disciplineScore: Math.min(999, state.disciplineScore + 10),
         entries: [entry, ...state.entries],
       };
     }
@@ -188,7 +187,6 @@ export const handleDailyActions: SliceReducer = (state, action) => {
         checkedInToday: checkIn.checkedInToday,
         streakDays: checkIn.streakDays,
         bufferShields: checkIn.bufferShields,
-        disciplineScore: Math.min(999, state.disciplineScore + 20),
         treats: treatAllocation.nextTreats,
         entries: [entry, ...state.entries],
       };
