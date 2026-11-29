@@ -9,15 +9,6 @@ import { SliceReducer } from './types';
 
 export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
   switch (action.type) {
-    case 'UNLOCK_MILESTONE':
-      if (state.unlockedMilestones.includes(action.milestoneId)) {
-        return state;
-      }
-      return {
-        ...state,
-        unlockedMilestones: [...state.unlockedMilestones, action.milestoneId],
-      };
-
     case 'BOOST_SAVINGS_GOAL': {
       const cleanDelta = roundCurrency(Math.max(0, action.delta));
       if (cleanDelta <= 0) return state;
@@ -67,7 +58,6 @@ export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
         ...state,
         checkedInToday: isToday ? true : state.checkedInToday,
         streakDays: state.streakDays + bonusStreak,
-        disciplineScore: Math.min(999, state.disciplineScore + 10),
         treats: state.treats.map((t) =>
           t.id === activeUnclaimed.id
             ? {
@@ -92,7 +82,6 @@ export const handleGoalsAndTreatsAction: SliceReducer = (state, action) => {
       const nextUnclaimed = updatedTreats.find((t) => !t.claimed);
       return {
         ...state,
-        disciplineScore: Math.min(999, state.disciplineScore + 25),
         treats: updatedTreats,
         activeTreatId: nextUnclaimed ? nextUnclaimed.id : state.activeTreatId,
       };

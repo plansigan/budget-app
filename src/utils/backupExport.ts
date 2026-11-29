@@ -98,7 +98,6 @@ const ARRAY_KEYS = [
   'treats',
   'entries',
   'monthlyArchives',
-  'unlockedMilestones',
 ] as const;
 
 const NUMERIC_TOP_KEYS = [
@@ -107,7 +106,6 @@ const NUMERIC_TOP_KEYS = [
   'rolloverBalance',
   'streakDays',
   'bufferShields',
-  'disciplineScore',
 ] as const;
 
 /**

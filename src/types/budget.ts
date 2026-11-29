@@ -31,12 +31,6 @@ export type TransactionType =
   | 'debt_outflow'
   | 'debt_inflow';
 
-export type CardTier =
-  | 'Matte Slate'
-  | 'Brushed Silver'
-  | 'Velvet Amethyst'
-  | 'Obsidian Titanium';
-
 export type SpendCategoryKey =
   | 'cafe'
   | 'food'
@@ -87,6 +81,8 @@ export interface TransactionEntry {
   isAutoRollover?: boolean;
   /** True when created by the Payday Check-In flow. */
   isPaydayCheckIn?: boolean;
+  /** True when created automatically by the Auto-Credit Payday setting. */
+  isAutoPayday?: boolean;
   previousPaydayCheckInKey?: string;
 }
 
@@ -99,7 +95,6 @@ export interface MonthlyArchiveSnapshot {
   monthlyIncome: number;
   monthlySavingsGoal: number;
   streakDays: number;
-  disciplineScore: number;
   topCategoryLabel: string;
   topCategoryAmount: number;
   topSourceLabel: string;
@@ -140,6 +135,8 @@ export interface BudgetSettings {
   salaryFrequency: 1 | 2;
   payday1: number;
   payday2: number;
+  payrollSourceId?: string;
+  autoCreditPayday?: boolean;
 }
 
 export interface BillItem {
@@ -192,16 +189,6 @@ export interface DaySummary {
   savedOrSkipped: number;
   safeRemaining: number;
   entriesCount: number;
-}
-
-/**
- * Returns the card tier corresponding to the user's current Discipline Score.
- */
-export function getCardTier(score: number): CardTier {
-  if (score >= 920) return 'Obsidian Titanium';
-  if (score >= 840) return 'Velvet Amethyst';
-  if (score >= 780) return 'Brushed Silver';
-  return 'Matte Slate';
 }
 
 /**
@@ -285,4 +272,24 @@ export function getExpectedPaycheckSavingsSlice(settings: BudgetSettings): numbe
   return (
     Math.round((Math.max(0, settings.monthlySavingsGoal) / divisor) * 100) / 100
   );
+}
+
+/**
+ * Resolves the designated payroll deposit target (`'cash'` or a valid BankAccount ID),
+ * falling back to the first bank or `'cash'` if the configured bank was removed.
+ */
+export function resolvePayrollSourceId(
+  settings: Pick<BudgetSettings, 'payrollSourceId'>,
+  banks: BankAccount[]
+): string {
+  if (settings.payrollSourceId === 'cash') {
+    return 'cash';
+  }
+  if (
+    settings.payrollSourceId &&
+    banks.some((b) => b.id === settings.payrollSourceId)
+  ) {
+    return settings.payrollSourceId;
+  }
+  return banks[0]?.id ?? 'cash';
 }

@@ -8,7 +8,6 @@ import {
   roundCurrency,
 } from '../../state/budgetMath';
 import { canUndoEntry, isEditableEntry } from '../../state/budgetReducer';
-import { applyMidnightRollover } from '../../state/rollover';
 import { SpendCategoryKey } from '../../types/budget';
 import {
   triggerCelebrationHaptic,
@@ -177,54 +176,6 @@ export function useDailyActions({
     }
   }, [dispatch, stateRef, selectedDateKeyRef, showToast]);
 
-  const simulateMidnightSplit = useCallback(() => {
-    const current = stateRef.current;
-    const today = getTodayKey();
-    const alreadyRolledToday = current.entries.some(
-      (e) =>
-        e.type === 'midnight_split' && e.isAutoRollover && e.dateKey === today
-    );
-    if (alreadyRolledToday) {
-      triggerLightHaptic();
-      showToast(
-        'Already tested 50/50 Midnight Split today. Undo it in Activity to re-test.',
-        false
-      );
-      return;
-    }
-
-    const baseDaily = computeBaseDailyAllowance(
-      current.settings,
-      getBudgetedInstallmentsTotal(current.installments) +
-        getTotalMonthlyEnvelopes(
-          current.envelopes || [],
-          current.settings.salaryFrequency
-        )
-    );
-    const todaySummary = computeDayMetricsFromEntries(
-      current.entries,
-      today,
-      baseDaily,
-      current.rolloverBalance,
-      today,
-      current.lastActiveDate
-    );
-    if (todaySummary.safeRemaining <= 0) {
-      triggerLightHaptic();
-      showToast('No Safe-to-Spend left today to split.', false);
-      return;
-    }
-
-    triggerSuccessHaptic();
-    const result = applyMidnightRollover(current, today, 0);
-    dispatch({ type: 'APPLY_ROLLOVER', newDateKey: today });
-
-    showToast(
-      `🌙 50/50 Split: +${formatPeso(result.vaultAdded)} & +${formatPeso(result.rolloverNext)} rollover!`,
-      true
-    );
-  }, [dispatch, stateRef, showToast]);
-
   const undoEntry = useCallback(
     (entryId: string) => {
       const current = stateRef.current;
@@ -280,7 +231,6 @@ export function useDailyActions({
       logSpend,
       saveToJar,
       bankTodaySurplus,
-      simulateMidnightSplit,
       undoEntry,
       editEntry,
     }),
@@ -288,7 +238,6 @@ export function useDailyActions({
       logSpend,
       saveToJar,
       bankTodaySurplus,
-      simulateMidnightSplit,
       undoEntry,
       editEntry,
     ]

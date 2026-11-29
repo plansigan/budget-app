@@ -27,9 +27,22 @@ export function usePlanActions({
   );
 
   const updateSalarySchedule = useCallback(
-    (frequency: 1 | 2, payday1: number, payday2: number) => {
+    (
+      frequency: 1 | 2,
+      payday1: number,
+      payday2: number,
+      payrollSourceId?: string,
+      autoCreditPayday?: boolean
+    ) => {
       triggerLightHaptic();
-      dispatch({ type: 'UPDATE_SALARY_SCHEDULE', frequency, payday1, payday2 });
+      dispatch({
+        type: 'UPDATE_SALARY_SCHEDULE',
+        frequency,
+        payday1,
+        payday2,
+        payrollSourceId,
+        autoCreditPayday,
+      });
     },
     [dispatch]
   );

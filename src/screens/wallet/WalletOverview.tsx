@@ -17,6 +17,7 @@ import {
   DebtDirection,
   DebtItem,
   getDaysUntilDayOfMonth,
+  resolvePayrollSourceId,
 } from '../../types/budget';
 import { triggerLightHaptic } from '../../utils/haptics';
 import { formatOrdinal } from '../../utils/numberFormat';
@@ -51,7 +52,11 @@ export const WalletOverview: React.FC<WalletOverviewProps> = ({
 }) => {
   const { shade, privacyMode, formatVisiblePeso } = useThemePrefs();
   const { cashOnHand, banks, creditCards, installments, debts } = useWallet();
-  const { entries } = useDailyBudget();
+  const { entries, settings } = useDailyBudget();
+  const payrollSourceId = useMemo(
+    () => resolvePayrollSourceId(settings, banks),
+    [settings, banks]
+  );
 
   const [subTab, setSubTab] = useState<'accounts' | 'installments' | 'debts'>(
     focusDebtsKey > 0 ? 'debts' : 'accounts'
@@ -312,12 +317,31 @@ export const WalletOverview: React.FC<WalletOverviewProps> = ({
                           boxSize={36}
                         />
                         <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text
-                            numberOfLines={1}
-                            style={[styles.accountName, { color: shade.text }]}
-                          >
-                            {acc.name}
-                          </Text>
+                          <View style={styles.accountNameRow}>
+                            <Text
+                              numberOfLines={1}
+                              style={[styles.accountName, { color: shade.text }]}
+                            >
+                              {acc.name}
+                            </Text>
+                            {acc.id === payrollSourceId && (
+                              <View
+                                style={[
+                                  styles.payrollBadge,
+                                  { backgroundColor: shade.positiveSoft },
+                                ]}
+                              >
+                                <Text
+                                  style={[
+                                    styles.payrollBadgeText,
+                                    { color: shade.positive },
+                                  ]}
+                                >
+                                  Payroll
+                                </Text>
+                              </View>
+                            )}
+                          </View>
                           <Text
                             style={[styles.accountSub, { color: shade.muted }]}
                           >
@@ -504,6 +528,7 @@ export const WalletOverview: React.FC<WalletOverviewProps> = ({
               )}
             </View>
           </FadeSlideIn>
+
         </View>
       ) : subTab === 'installments' ? (
         <FadeSlideIn delay={40} distance={10}>
@@ -642,6 +667,21 @@ const styles = StyleSheet.create({
   },
   accountName: {
     fontSize: 15,
+    fontWeight: '800',
+    flexShrink: 1,
+  },
+  accountNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  payrollBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  payrollBadgeText: {
+    fontSize: 10,
     fontWeight: '800',
   },
   accountSub: {

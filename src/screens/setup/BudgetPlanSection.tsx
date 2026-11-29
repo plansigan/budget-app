@@ -12,6 +12,7 @@ import {
   useBudgetActions,
   useDailyBudget,
   useThemePrefs,
+  useWallet,
 } from '../../context/BudgetContext';
 import { BillItem } from '../../types/budget';
 
@@ -25,6 +26,7 @@ export const BudgetPlanSection: React.FC<BudgetPlanSectionProps> = React.memo(
     const { shade, privacyMode, formatVisiblePeso } = useThemePrefs();
     const { todayKey, settings, billItems, envelopes, baseDailyAllowance } =
       useDailyBudget();
+    const { banks } = useWallet();
     const {
       updateBudgetConfig,
       updateSalarySchedule,
@@ -87,6 +89,9 @@ export const BudgetPlanSection: React.FC<BudgetPlanSectionProps> = React.memo(
           frequency={settings.salaryFrequency}
           payday1={settings.payday1}
           payday2={settings.payday2}
+          banks={banks}
+          payrollSourceId={settings.payrollSourceId}
+          autoCreditPayday={settings.autoCreditPayday}
           shade={shade}
           onChange={updateSalarySchedule}
         />

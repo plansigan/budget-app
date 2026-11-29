@@ -52,7 +52,6 @@ function buildDemoArchive(
 
 export interface PersistedBudgetState {
   hasCompletedOnboarding: boolean;
-  hasSeenTutorial: boolean;
   privacyMode: boolean;
   themeMode: ThemeMode;
   lastPaydayCheckInKey: string;
@@ -71,12 +70,10 @@ export interface PersistedBudgetState {
   lastActiveDate: string;
   streakDays: number;
   bufferShields: number;
-  disciplineScore: number;
   activeTreatId: string;
   treats: TreatVaultItem[];
   entries: TransactionEntry[];
   monthlyArchives: MonthlyArchiveSnapshot[];
-  unlockedMilestones: string[];
   lastBackupAt?: string;
   lastPaymentSourceId?: string;
 }
@@ -89,6 +86,8 @@ export interface OnboardingParams {
   salaryFrequency: 1 | 2;
   payday1: number;
   payday2: number;
+  payrollSourceId?: string;
+  autoCreditPayday?: boolean;
   cashOnHand: number;
   treatName?: string;
   treatIcon?: string;
@@ -136,7 +135,6 @@ export function createNewUserState(
   const initialBills = DEFAULT_BILLS.map((b) => ({ ...b }));
   return {
     hasCompletedOnboarding: false,
-    hasSeenTutorial: false,
     privacyMode: false,
     themeMode: 'system',
     lastPaydayCheckInKey: '',
@@ -147,6 +145,8 @@ export function createNewUserState(
       salaryFrequency: 2,
       payday1: 15,
       payday2: 30,
+      payrollSourceId: DEFAULT_BANKS[0].id,
+      autoCreditPayday: false,
     },
     billItems: initialBills,
     cashOnHand: 2000,
@@ -162,12 +162,10 @@ export function createNewUserState(
     lastActiveDate: todayKey,
     streakDays: 0,
     bufferShields: 0,
-    disciplineScore: 800,
     activeTreatId: '',
     treats: [],
     entries: [],
     monthlyArchives: [],
-    unlockedMilestones: [],
   };
 }
 
@@ -179,7 +177,6 @@ export function createDemoState(
   const initialBills = DEFAULT_BILLS.map((b) => ({ ...b }));
   return {
     hasCompletedOnboarding: true,
-    hasSeenTutorial: true,
     privacyMode: false,
     themeMode: 'system',
     lastPaydayCheckInKey: '',
@@ -190,6 +187,8 @@ export function createDemoState(
       salaryFrequency: 2,
       payday1: 15,
       payday2: 30,
+      payrollSourceId: DEFAULT_BANKS[0].id,
+      autoCreditPayday: false,
     },
     billItems: initialBills,
     cashOnHand: 2000,
@@ -234,7 +233,6 @@ export function createDemoState(
     lastActiveDate: todayKey,
     streakDays: 5,
     bufferShields: 1,
-    disciplineScore: 840,
     activeTreatId: 'treat-headphones',
     treats: [
       {
@@ -291,7 +289,6 @@ export function createDemoState(
         monthlyIncome: 35000,
         monthlySavingsGoal: 5000,
         streakDays: 14,
-        disciplineScore: 840,
         topCategoryLabel: 'Food',
         topCategoryAmount: 5200,
         topSourceLabel: 'GCash',
@@ -306,7 +303,6 @@ export function createDemoState(
         monthlyIncome: 35000,
         monthlySavingsGoal: 5000,
         streakDays: 9,
-        disciplineScore: 820,
         topCategoryLabel: 'Cafe & Drinks',
         topCategoryAmount: 3650,
         topSourceLabel: 'Cash',
@@ -314,13 +310,6 @@ export function createDemoState(
         grade: 'A',
         headline: 'Strong month! Your saving habits are paying off.',
       }),
-    ],
-    unlockedMilestones: [
-      'first_save',
-      'first_treat_fund',
-      'saved_1k',
-      'goal_50',
-      'streak_3',
     ],
   };
 }

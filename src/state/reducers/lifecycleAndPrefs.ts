@@ -1,6 +1,6 @@
 import { BudgetSettings, TreatVaultItem } from '../../types/budget';
 import { roundCurrency, sumBills } from '../budgetMath';
-import { createDemoState, createNewUserState } from '../defaults';
+import { createNewUserState } from '../defaults';
 import { normalizePersistedState } from '../persistence';
 import { SliceReducer } from './types';
 
@@ -26,6 +26,14 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
         salaryFrequency: params.salaryFrequency,
         payday1: Math.max(1, Math.min(31, Math.round(params.payday1))),
         payday2: Math.max(1, Math.min(31, Math.round(params.payday2))),
+        payrollSourceId:
+          params.payrollSourceId !== undefined
+            ? params.payrollSourceId
+            : state.settings.payrollSourceId,
+        autoCreditPayday:
+          params.autoCreditPayday !== undefined
+            ? params.autoCreditPayday
+            : state.settings.autoCreditPayday ?? false,
       };
 
       if (preserve) {
@@ -81,7 +89,6 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
       return {
         ...state,
         hasCompletedOnboarding: true,
-        hasSeenTutorial: false,
         billItems: nextBills,
         cashOnHand: Math.max(0, roundCurrency(params.cashOnHand)),
         settings: nextSettings,
@@ -94,7 +101,6 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
         installments: [],
         envelopes: [],
         sinkingFunds: [],
-        unlockedMilestones: [],
       };
     }
 
@@ -104,17 +110,8 @@ export const handleLifecycleAndPrefsAction: SliceReducer = (state, action) => {
     case 'CANCEL_REOPENED_ONBOARDING':
       return { ...state, hasCompletedOnboarding: true };
 
-    case 'COMPLETE_TUTORIAL':
-      return { ...state, hasSeenTutorial: true };
-
-    case 'OPEN_TUTORIAL':
-      return { ...state, hasSeenTutorial: false };
-
     case 'RESET_NEW_USER':
       return createNewUserState(action.todayKey);
-
-    case 'RESET_DEMO':
-      return createDemoState(action.todayKey);
 
     case 'TOGGLE_PRIVACY_MODE':
       return { ...state, privacyMode: !state.privacyMode };

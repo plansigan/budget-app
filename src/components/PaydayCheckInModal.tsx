@@ -9,6 +9,7 @@ import {
 import {
   getExpectedPaycheckAmount,
   getExpectedPaycheckSavingsSlice,
+  resolvePayrollSourceId,
 } from '../types/budget';
 import { triggerLightHaptic } from '../utils/haptics';
 import {
@@ -47,6 +48,8 @@ export const PaydayCheckInModal: React.FC<PaydayCheckInModalProps> = ({
 
   const cutoffEnvelopes = envelopes.filter((e) => e.cadence === 'per_payday');
 
+  const designatedPayrollId = resolvePayrollSourceId(settings, banks);
+
   useEffect(() => {
     if (!visible) return;
     const expectedPay = getExpectedPaycheckAmount(settings);
@@ -54,7 +57,7 @@ export const PaydayCheckInModal: React.FC<PaydayCheckInModalProps> = ({
     setPayText(formatPesoNumber(expectedPay));
     setSavingsText(formatPesoNumber(expectedSav));
     setIncludeSavings(expectedSav > 0);
-    setSourceId(banks.length > 0 ? banks[0].id : 'cash');
+    setSourceId(resolvePayrollSourceId(settings, banks));
     setSelectedEnvelopeIds(
       envelopes.filter((e) => e.cadence === 'per_payday').map((e) => e.id)
     );
@@ -151,6 +154,19 @@ export const PaydayCheckInModal: React.FC<PaydayCheckInModalProps> = ({
               >
                 Cash
               </Text>
+              {designatedPayrollId === 'cash' && (
+                <Text
+                  style={[
+                    styles.payrollTag,
+                    {
+                      color:
+                        sourceId === 'cash' ? shade.accentText : shade.positive,
+                    },
+                  ]}
+                >
+                  Payroll
+                </Text>
+              )}
             </View>
             <Text
               style={[
@@ -164,6 +180,7 @@ export const PaydayCheckInModal: React.FC<PaydayCheckInModalProps> = ({
 
           {banks.map((bank) => {
             const active = sourceId === bank.id;
+            const isPayroll = designatedPayrollId === bank.id;
             return (
               <ScalePressable
                 key={bank.id}
@@ -190,6 +207,16 @@ export const PaydayCheckInModal: React.FC<PaydayCheckInModalProps> = ({
                   >
                     {bank.name}
                   </Text>
+                  {isPayroll && (
+                    <Text
+                      style={[
+                        styles.payrollTag,
+                        { color: active ? shade.accentText : shade.positive },
+                      ]}
+                    >
+                      Payroll
+                    </Text>
+                  )}
                 </View>
                 <Text
                   style={[
@@ -406,6 +433,12 @@ const styles = StyleSheet.create({
   sourceSub: {
     fontSize: 10,
     fontWeight: '600',
+  },
+  payrollTag: {
+    fontSize: 9,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
   },
   savingsCard: {
     borderRadius: 14,

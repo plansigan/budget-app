@@ -56,8 +56,8 @@ const TOTAL_QUESTIONS = 6;
 export const OnboardingScreen: React.FC = () => {
   const { shade } = useThemePrefs();
   const { settings, billItems } = useDailyBudget();
-  const { cashOnHand } = useWallet();
-  const { disciplineScore, cardTier } = useGoals();
+  const { cashOnHand, banks } = useWallet();
+  const { streakDays } = useGoals();
   const { isEditingOnboarding } = useSystemStatus();
   const { completeOnboarding, cancelReopenedOnboarding } = useBudgetActions();
 
@@ -72,6 +72,12 @@ export const OnboardingScreen: React.FC = () => {
   const [salaryFreq, setSalaryFreq] = useState<1 | 2>(settings.salaryFrequency);
   const [payday1, setPayday1] = useState(settings.payday1);
   const [payday2, setPayday2] = useState(settings.payday2);
+  const [payrollSourceId, setPayrollSourceId] = useState<string | undefined>(
+    settings.payrollSourceId
+  );
+  const [autoCreditPayday, setAutoCreditPayday] = useState<boolean>(
+    Boolean(settings.autoCreditPayday)
+  );
   const [localBills, setLocalBills] = useState<BillItem[]>(billItems);
   const [savings, setSavings] = useState(settings.monthlySavingsGoal);
 
@@ -147,6 +153,8 @@ export const OnboardingScreen: React.FC = () => {
       salaryFrequency: salaryFreq,
       payday1,
       payday2,
+      payrollSourceId,
+      autoCreditPayday,
       cashOnHand: parsedCash,
       treatName: treatName.trim(),
       treatIcon,
@@ -322,11 +330,20 @@ export const OnboardingScreen: React.FC = () => {
                 frequency={salaryFreq}
                 payday1={payday1}
                 payday2={payday2}
+                banks={banks}
+                payrollSourceId={payrollSourceId}
+                autoCreditPayday={autoCreditPayday}
                 shade={shade}
-                onChange={(freq, d1, d2) => {
+                onChange={(freq, d1, d2, nextPayrollId, nextAutoCredit) => {
                   setSalaryFreq(freq);
                   setPayday1(d1);
                   setPayday2(d2);
+                  if (nextPayrollId !== undefined) {
+                    setPayrollSourceId(nextPayrollId);
+                  }
+                  if (nextAutoCredit !== undefined) {
+                    setAutoCreditPayday(nextAutoCredit);
+                  }
                 }}
               />
             </View>
@@ -597,7 +614,7 @@ export const OnboardingScreen: React.FC = () => {
                     <Text
                       style={[styles.tierText, { color: shade.heroMuted }]}
                     >
-                      {cardTier.toUpperCase()} TIER
+                      DAILY BUDGET PREVIEW
                     </Text>
                   </View>
                   <View
@@ -628,7 +645,7 @@ export const OnboardingScreen: React.FC = () => {
                     ? `First Treat: ${treatName.trim()} (${formatPeso(
                         parsePesoInput(treatTargetText)
                       )})`
-                    : `0 / 3 Treats • Score ${disciplineScore}`}
+                    : `0 / 3 Treats • Streak ${streakDays}d`}
                 </Text>
               </View>
             </View>

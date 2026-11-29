@@ -131,7 +131,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
         monthlySaved: roundCurrency(state.monthlySaved + take),
         checkedInToday: isToday ? true : state.checkedInToday,
         streakDays: state.streakDays + bonusStreak,
-        disciplineScore: Math.min(999, state.disciplineScore + 10),
         entries: [entry, ...state.entries],
       };
     }
@@ -190,7 +189,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
         monthlySaved: roundCurrency(state.monthlySaved + toSavings),
         checkedInToday: isToday ? true : state.checkedInToday,
         streakDays: state.streakDays + bonusStreak,
-        disciplineScore: Math.min(999, state.disciplineScore + 20),
         treats: activeUnclaimed
           ? state.treats.map((t) =>
               t.id === activeUnclaimed.id
@@ -214,7 +212,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
 
       let nextSaved = state.monthlySaved;
       let nextRollover = state.rolloverBalance;
-      let nextScore = state.disciplineScore;
       let nextTreats = state.treats;
       let nextInstallments = state.installments;
       let nextSinkingFunds = state.sinkingFunds;
@@ -252,15 +249,10 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
           0,
           roundCurrency(state.monthlySaved - freshTarget.amount)
         );
-        nextScore = Math.max(700, state.disciplineScore - 10);
       } else if (
         freshTarget.type === 'treat_direct' ||
         freshTarget.type === 'impulse_skipped'
       ) {
-        nextScore = Math.max(
-          700,
-          state.disciplineScore - (freshTarget.type === 'treat_direct' ? 10 : 15)
-        );
         if (
           freshTarget.treatId &&
           state.treats.some((t) => t.id === freshTarget.treatId)
@@ -287,12 +279,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
           );
         }
       } else if (freshTarget.type === 'midnight_split') {
-        const scorePenalty =
-          !freshTarget.isAutoRollover &&
-          typeof freshTarget.savingsDelta === 'number'
-            ? 20
-            : 10;
-        nextScore = Math.max(700, state.disciplineScore - scorePenalty);
         if (typeof freshTarget.rolloverDelta === 'number') {
           nextRollover = Math.max(
             0,
@@ -364,7 +350,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
               roundCurrency(nextSaved - freshTarget.savingsDelta)
             );
           }
-          nextScore = Math.max(700, nextScore - 15);
           nextLastPaydayCheckInKey = freshTarget.previousPaydayCheckInKey || '';
           if (
             Array.isArray(freshTarget.refilledEnvelopeSnapshots) &&
@@ -617,7 +602,6 @@ export const handleDailyAndEntriesAction: SliceReducer = (state, action) => {
         lastPaydayCheckInKey: nextLastPaydayCheckInKey,
         monthlySaved: nextSaved,
         rolloverBalance: nextRollover,
-        disciplineScore: nextScore,
         treats: nextTreats,
         installments: nextInstallments,
         sinkingFunds: nextSinkingFunds,

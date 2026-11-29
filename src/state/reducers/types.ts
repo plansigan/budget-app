@@ -14,7 +14,6 @@ export type BudgetAction =
       newDateKey: string;
       minimumSplitFallback?: number;
     }
-  | { type: 'UNLOCK_MILESTONE'; milestoneId: string }
   | { type: 'BOOST_SAVINGS_GOAL'; delta: number }
   | {
       type: 'LOG_SPEND';
@@ -59,6 +58,8 @@ export type BudgetAction =
       frequency: 1 | 2;
       payday1: number;
       payday2: number;
+      payrollSourceId?: string;
+      autoCreditPayday?: boolean;
     }
   | { type: 'UPDATE_BILL_AMOUNT'; billId: string; amount: number }
   | {
@@ -120,10 +121,7 @@ export type BudgetAction =
   | { type: 'COMPLETE_ONBOARDING'; params: OnboardingParams }
   | { type: 'REOPEN_ONBOARDING' }
   | { type: 'CANCEL_REOPENED_ONBOARDING' }
-  | { type: 'COMPLETE_TUTORIAL' }
-  | { type: 'OPEN_TUTORIAL' }
   | { type: 'RESET_NEW_USER'; todayKey?: string }
-  | { type: 'RESET_DEMO'; todayKey?: string }
   | { type: 'TOGGLE_PRIVACY_MODE' }
   | { type: 'SET_THEME_MODE'; mode: ThemeMode }
   | {
@@ -136,6 +134,7 @@ export type BudgetAction =
       refillEnvelopeIds?: string[];
     }
   | { type: 'DISMISS_PAYDAY_PROMPT'; dateKey: string }
+  | { type: 'APPLY_AUTO_PAYDAY'; todayKey: string }
   | {
       type: 'ADD_ENVELOPE';
       name: string;

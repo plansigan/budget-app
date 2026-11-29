@@ -18,7 +18,7 @@ import {
 import { MonthlyArchiveSnapshot } from '../../types/budget';
 import { triggerLightHaptic } from '../../utils/haptics';
 import { formatMonthKeyLabel } from '../../utils/insightsEngine';
-import { ALL_MILESTONES, computeBudgetHealth } from '../../utils/savingsCoach';
+import { computeBudgetHealth } from '../../utils/savingsCoach';
 
 interface InsightsSectionProps {
   onOpenWrap: (archive?: MonthlyArchiveSnapshot | null) => void;
@@ -37,14 +37,11 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
   const {
     monthlySaved,
     monthlyArchives,
-    unlockedMilestones,
-    disciplineScore,
-    cardTier,
   } = useGoals();
 
   const [selectedMonthKey, setSelectedMonthKey] = useState<string | null>(null);
   const [showAllActivity, setShowAllActivity] = useState(false);
-  const [showMilestones, setShowMilestones] = useState(false);
+  const [showBudgetHealth, setShowBudgetHealth] = useState(false);
 
   const sortedArchives = useMemo(
     () =>
@@ -74,14 +71,6 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
           )
         )
       : 0;
-
-  const milestoneRows = useMemo(() => {
-    const rows: (typeof ALL_MILESTONES)[] = [];
-    for (let i = 0; i < ALL_MILESTONES.length; i += 2) {
-      rows.push(ALL_MILESTONES.slice(i, i + 2));
-    }
-    return rows;
-  }, []);
 
   return (
     <FadeSlideIn triggerKey="insights-tab" distance={10} style={styles.sectionGap}>
@@ -259,26 +248,26 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
         <ScalePressable
           onPress={() => {
             triggerLightHaptic();
-            setShowMilestones((v) => !v);
+            setShowBudgetHealth((v) => !v);
           }}
           style={styles.accordionHeader}
         >
           <View style={{ flex: 1, gap: 3 }}>
             <Text style={[styles.accordionTitle, { color: shade.text }]}>
-              Milestones & Score ({disciplineScore})
+              Budget Health & Safety Fund
             </Text>
             <Text style={[styles.accordionSub, { color: shade.muted }]}>
-              {cardTier} • {unlockedMilestones.length} of {ALL_MILESTONES.length} badges earned
+              {health.billsPct}% bills • {health.savingsPct}% save • {emergencyPct}% safety fund
             </Text>
           </View>
           <AppIcon
-            name={showMilestones ? 'chevron-down' : 'chevron-right'}
+            name={showBudgetHealth ? 'chevron-down' : 'chevron-right'}
             size={18}
             color={shade.muted}
           />
         </ScalePressable>
 
-        {showMilestones && (
+        {showBudgetHealth && (
           <View
             style={[styles.accordionBody, { borderTopColor: shade.border }]}
           >
@@ -356,62 +345,6 @@ export const InsightsSection: React.FC<InsightsSectionProps> = ({
               fillColor={shade.positive}
               height={7}
             />
-
-            <View style={[styles.milestoneGrid, { marginTop: 6 }]}>
-              {milestoneRows.map((row, rowIdx) => (
-                <View key={`ms-row-${rowIdx}`} style={styles.milestoneRow}>
-                  {row.map((m) => {
-                    const earned = unlockedMilestones.includes(m.id);
-                    return (
-                      <View
-                        key={m.id}
-                        style={[
-                          styles.milestoneCard,
-                          {
-                            backgroundColor: shade.surface,
-                            borderColor: earned
-                              ? shade.positive
-                              : shade.border,
-                            opacity: earned ? 1 : 0.72,
-                          },
-                        ]}
-                      >
-                        <View style={styles.rowBetween}>
-                          <IconBadge
-                            name={m.icon}
-                            size={15}
-                            color={earned ? shade.positive : shade.muted}
-                            bg={earned ? shade.positiveSoft : shade.card}
-                            boxSize={30}
-                          />
-                          <Text
-                            style={[
-                              styles.milestoneState,
-                              { color: earned ? shade.positive : shade.muted },
-                            ]}
-                          >
-                            {earned ? 'Earned' : 'Locked'}
-                          </Text>
-                        </View>
-                        <Text
-                          numberOfLines={1}
-                          style={[styles.milestoneBadge, { color: shade.text }]}
-                        >
-                          {m.badge}
-                        </Text>
-                        <Text
-                          numberOfLines={2}
-                          style={[styles.milestoneHint, { color: shade.muted }]}
-                        >
-                          {earned ? m.title : m.unlockHint}
-                        </Text>
-                      </View>
-                    );
-                  })}
-                  {row.length === 1 && <View style={{ flex: 1 }} />}
-                </View>
-              ))}
-            </View>
           </View>
         )}
       </View>

@@ -12,7 +12,6 @@ import {
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { AchievementModal } from './src/components/AchievementModal';
 import {
   FadeSlideIn,
   ScalePressable,
@@ -20,10 +19,8 @@ import {
 import { AppErrorBoundary } from './src/components/AppErrorBoundary';
 import { AppIcon } from './src/components/AppIcon';
 import { AppGuideFaqModal } from './src/components/AppGuideFaqModal';
-import { InteractiveTutorialModal } from './src/components/InteractiveTutorialModal';
 import {
   BudgetProvider,
-  useBudgetActions,
   useGoals,
   useSystemStatus,
   useThemePrefs,
@@ -116,11 +113,10 @@ const ToastOverlay: React.FC = () => {
 };
 
 const AppShell: React.FC = () => {
-  const { isHydrated, hasCompletedOnboarding, hasSeenTutorial } =
+  const { isHydrated, hasCompletedOnboarding } =
     useSystemStatus();
   const { privacyMode, togglePrivacyMode, shade } = useThemePrefs();
   const { streakDays, treats } = useGoals();
-  const { openTutorial } = useBudgetActions();
   const initialRoute = useMemo<HashRoute>(() => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       return parseWebHashRoute(window.location.hash);
@@ -676,16 +672,10 @@ const AppShell: React.FC = () => {
         </ScalePressable>
       </View>
 
-      {!hasSeenTutorial && <InteractiveTutorialModal />}
       <AppGuideFaqModal
         visible={showFaq}
         onClose={() => setShowFaq(false)}
-        onReplayQuickGuide={() => {
-          setShowFaq(false);
-          openTutorial();
-        }}
       />
-      <AchievementModal onNavigateTab={(tab) => switchTab(tab)} />
     </View>
   );
 

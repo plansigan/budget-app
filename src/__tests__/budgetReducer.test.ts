@@ -143,10 +143,9 @@ describe('budgetReducer & persistence', () => {
     expect(afterUndo).toBe(state);
   });
 
-  it('reverses -20 score for manual BANK_TODAY_SURPLUS and -10 for auto midnight rollover', () => {
+  it('reverses monthlySaved and rolloverBalance for manual BANK_TODAY_SURPLUS and auto midnight rollover', () => {
     // Manual banking via BANK_TODAY_SURPLUS
     let manualState = makeReducerState({
-      disciplineScore: 760,
       activeTreatId: '',
       treats: [],
     });
@@ -155,17 +154,16 @@ describe('budgetReducer & persistence', () => {
       dateKey: '2026-04-10',
       todayKey: '2026-04-10',
     });
-    expect(manualState.disciplineScore).toBe(780);
+    expect(manualState.monthlySaved).toBeGreaterThan(0);
     expect(manualState.entries[0].isAutoRollover).toBeUndefined();
     manualState = budgetReducer(manualState, {
       type: 'UNDO_ENTRY',
       entryId: manualState.entries[0].id,
     });
-    expect(manualState.disciplineScore).toBe(760);
+    expect(manualState.monthlySaved).toBe(0);
 
     // Auto midnight rollover via APPLY_ROLLOVER
     let autoState = makeReducerState({
-      disciplineScore: 760,
       activeTreatId: '',
       treats: [],
     });
@@ -174,13 +172,13 @@ describe('budgetReducer & persistence', () => {
       newDateKey: '2026-04-11',
       minimumSplitFallback: 0,
     });
-    expect(autoState.disciplineScore).toBe(770);
+    expect(autoState.monthlySaved).toBeGreaterThan(0);
     expect(autoState.entries[0].isAutoRollover).toBe(true);
     autoState = budgetReducer(autoState, {
       type: 'UNDO_ENTRY',
       entryId: autoState.entries[0].id,
     });
-    expect(autoState.disciplineScore).toBe(760);
+    expect(autoState.monthlySaved).toBe(0);
   });
 
   it('retains existing data when COMPLETE_ONBOARDING runs with preserveExistingData: true', () => {
@@ -238,14 +236,12 @@ describe('budgetReducer & persistence', () => {
     const normalized = normalizePersistedState({
       billItems: [],
       cashOnHand: -500,
-      disciplineScore: 5000,
       entries: manyEntries,
     });
 
     expect(normalized.billItems).toEqual([]);
     expect(normalized.settings.fixedBills).toBe(0);
     expect(normalized.cashOnHand).toBe(0);
-    expect(normalized.disciplineScore).toBe(999);
     expect(normalized.entries).toHaveLength(120);
   });
 

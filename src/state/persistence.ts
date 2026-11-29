@@ -54,9 +54,32 @@ export function normalizePersistedState(
         }))
     : DEFAULT_BILLS.map((b) => ({ ...b }));
 
+  const normalizedBanks: BankAccount[] = Array.isArray(raw.banks)
+    ? raw.banks
+        .filter((b): b is BankAccount => Boolean(b && typeof b === 'object'))
+        .map((b, idx) => ({
+          id: typeof b.id === 'string' && b.id ? b.id : `bank-${idx}`,
+          name:
+            typeof b.name === 'string' && b.name.trim()
+              ? b.name.trim()
+              : 'Bank',
+          balance: roundCurrency(safeNum(b.balance, 0, 0)),
+        }))
+    : base.banks;
+
   const rawSettings = (
     raw.settings && typeof raw.settings === 'object' ? raw.settings : {}
   ) as Partial<BudgetSettings>;
+
+  const rawPayrollId =
+    typeof rawSettings.payrollSourceId === 'string'
+      ? rawSettings.payrollSourceId.trim()
+      : '';
+  const validPayrollSourceId =
+    rawPayrollId === 'cash' ||
+    (rawPayrollId.length > 0 && normalizedBanks.some((b) => b.id === rawPayrollId))
+      ? rawPayrollId
+      : undefined;
 
   const normalizedSettings: BudgetSettings = {
     monthlyIncome: roundCurrency(
@@ -77,20 +100,9 @@ export function normalizePersistedState(
     salaryFrequency: rawSettings.salaryFrequency === 1 ? 1 : 2,
     payday1: Math.round(safeNum(rawSettings.payday1, 15, 1, 31)),
     payday2: Math.round(safeNum(rawSettings.payday2, 30, 1, 31)),
+    payrollSourceId: validPayrollSourceId,
+    autoCreditPayday: Boolean(rawSettings.autoCreditPayday),
   };
-
-  const normalizedBanks: BankAccount[] = Array.isArray(raw.banks)
-    ? raw.banks
-        .filter((b): b is BankAccount => Boolean(b && typeof b === 'object'))
-        .map((b, idx) => ({
-          id: typeof b.id === 'string' && b.id ? b.id : `bank-${idx}`,
-          name:
-            typeof b.name === 'string' && b.name.trim()
-              ? b.name.trim()
-              : 'Bank',
-          balance: roundCurrency(safeNum(b.balance, 0, 0)),
-        }))
-    : base.banks;
 
   const normalizedCards: CreditCardAccount[] = Array.isArray(raw.creditCards)
     ? raw.creditCards
@@ -277,7 +289,6 @@ export function normalizePersistedState(
   return {
     ...base,
     hasCompletedOnboarding: Boolean(raw.hasCompletedOnboarding),
-    hasSeenTutorial: Boolean(raw.hasSeenTutorial),
     privacyMode: Boolean(raw.privacyMode),
     themeMode:
       raw.themeMode === 'light' ||
@@ -309,15 +320,11 @@ export function normalizePersistedState(
         : getTodayKey(),
     streakDays: Math.round(safeNum(raw.streakDays, 0, 0)),
     bufferShields: Math.round(safeNum(raw.bufferShields, 0, 0)),
-    disciplineScore: Math.round(safeNum(raw.disciplineScore, 800, 700, 999)),
     activeTreatId:
       typeof raw.activeTreatId === 'string' ? raw.activeTreatId : '',
     treats: normalizedTreats,
     entries: normalizedEntries,
     monthlyArchives: normalizedArchives,
-    unlockedMilestones: Array.isArray(raw.unlockedMilestones)
-      ? raw.unlockedMilestones.filter((m): m is string => typeof m === 'string')
-      : [],
     lastBackupAt:
       typeof raw.lastBackupAt === 'string' &&
       !Number.isNaN(Date.parse(raw.lastBackupAt))

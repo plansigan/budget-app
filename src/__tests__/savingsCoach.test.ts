@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   CoachStateInput,
   computeBudgetHealth,
-  detectNextUnlockedMilestone,
   generatePersonalizedTips,
 } from '../utils/savingsCoach';
 
@@ -78,36 +77,5 @@ describe('savingsCoach', () => {
     expect(privateJoined).not.toContain('777');
     expect(privateJoined).not.toContain('45,678');
     expect(privateJoined).not.toContain('90,000');
-  });
-
-  it('detects the next newly unlocked milestone and returns null when all earned are seen', () => {
-    const input = makeCoachInput({
-      monthlySaved: 1500,
-      streakDays: 3,
-      entries: [
-        {
-          id: 't1',
-          type: 'treat_direct',
-          amount: 100,
-          label: 'Treat',
-          icon: 'gift',
-          timestamp: '2026-04-10T04:00:00.000Z',
-        },
-      ],
-    });
-
-    const first = detectNextUnlockedMilestone(input, []);
-    expect(first?.id).toBe('first_save');
-
-    const afterFirst = detectNextUnlockedMilestone(input, ['first_save']);
-    expect(afterFirst?.id).toBe('first_treat_fund');
-
-    const afterAllEarned = detectNextUnlockedMilestone(input, [
-      'first_save',
-      'first_treat_fund',
-      'saved_1k',
-      'streak_3',
-    ]);
-    expect(afterAllEarned).toBeNull();
   });
 });

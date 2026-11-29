@@ -28,6 +28,14 @@ export const handleBillsAndEnvelopesAction: SliceReducer = (state, action) => {
           salaryFrequency: action.frequency,
           payday1: Math.max(1, Math.min(31, Math.round(action.payday1))),
           payday2: Math.max(1, Math.min(31, Math.round(action.payday2))),
+          payrollSourceId:
+            action.payrollSourceId !== undefined
+              ? action.payrollSourceId
+              : state.settings.payrollSourceId,
+          autoCreditPayday:
+            action.autoCreditPayday !== undefined
+              ? action.autoCreditPayday
+              : state.settings.autoCreditPayday,
         },
       };
 

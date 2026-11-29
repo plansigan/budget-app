@@ -50,7 +50,6 @@ export interface MonthlyWrapUpReport {
   totalSaved: number;
   savingsRatePct: number;
   streakDays: number;
-  disciplineScore: number;
   topCategoryLabel: string;
   topCategoryAmount: number;
   topSourceLabel: string;
@@ -359,7 +358,6 @@ export function computeMonthlyWrapUp(params: {
   monthlySaved: number;
   entries: TransactionEntry[];
   streakDays: number;
-  disciplineScore: number;
   treats: TreatVaultItem[];
   sinkingFunds: SinkingFundItem[];
   monthKey?: string;
@@ -455,14 +453,14 @@ export function computeMonthlyWrapUp(params: {
     ? [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${grade})`,
         `Savings Rate: ${savingsRatePct}% of income`,
-        `Streak: ${params.streakDays} days • Score: ${params.disciplineScore}`,
+        `Streak: ${params.streakDays} days`,
         `Top category: ${topCategoryLabel}`,
       ].join('\n')
     : [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${grade})`,
         `Saved: ${formatPeso(totalSaved)} (${savingsRatePct}% of income)`,
         `Spent: ${formatPeso(breakdown.totalSpent)}`,
-        `Streak: ${params.streakDays} days • Score: ${params.disciplineScore}`,
+        `Streak: ${params.streakDays} days`,
         `Top category: ${topCategoryLabel}`,
       ].join('\n');
 
@@ -472,7 +470,6 @@ export function computeMonthlyWrapUp(params: {
     totalSaved,
     savingsRatePct,
     streakDays: params.streakDays,
-    disciplineScore: params.disciplineScore,
     topCategoryLabel,
     topCategoryAmount,
     topSourceLabel,
@@ -511,14 +508,14 @@ export function buildWrapUpFromArchive(
     ? [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${snapshot.grade})`,
         `Savings Rate: ${snapshot.savingsRatePct}% of income`,
-        `Streak: ${snapshot.streakDays} days • Score: ${snapshot.disciplineScore}`,
+        `Streak: ${snapshot.streakDays} days`,
         `Top category: ${snapshot.topCategoryLabel}`,
       ].join('\n')
     : [
         `My ${monthName} Velvet Budget Wrap-Up (Grade: ${snapshot.grade})`,
         `Saved: ${formatPeso(snapshot.totalSaved)} (${snapshot.savingsRatePct}% of income)`,
         `Spent: ${formatPeso(snapshot.totalSpent)}`,
-        `Streak: ${snapshot.streakDays} days • Score: ${snapshot.disciplineScore}`,
+        `Streak: ${snapshot.streakDays} days`,
         `Top category: ${snapshot.topCategoryLabel}`,
       ].join('\n');
 
@@ -528,7 +525,6 @@ export function buildWrapUpFromArchive(
     totalSaved: snapshot.totalSaved,
     savingsRatePct: snapshot.savingsRatePct,
     streakDays: snapshot.streakDays,
-    disciplineScore: snapshot.disciplineScore,
     topCategoryLabel: snapshot.topCategoryLabel,
     topCategoryAmount: snapshot.topCategoryAmount,
     topSourceLabel: snapshot.topSourceLabel,

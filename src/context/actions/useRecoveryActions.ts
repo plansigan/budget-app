@@ -12,7 +12,6 @@ import {
   triggerCelebrationHaptic,
   triggerLightHaptic,
 } from '../../utils/haptics';
-import { MilestoneDefinition } from '../../utils/savingsCoach';
 
 interface RecoveryActionDeps {
   dispatch: React.Dispatch<BudgetAction>;
@@ -20,9 +19,6 @@ interface RecoveryActionDeps {
   snapshotDirtyRef: React.MutableRefObject<boolean>;
   showToast: (text: string, isDopamine: boolean) => void;
   setIsEditingOnboarding: React.Dispatch<React.SetStateAction<boolean>>;
-  setPendingMilestone: React.Dispatch<
-    React.SetStateAction<MilestoneDefinition | null>
-  >;
   setSelectedDateKeyState: React.Dispatch<React.SetStateAction<string>>;
   setAutoSnapshotCount: React.Dispatch<React.SetStateAction<number>>;
   setLastAutoSnapshotAt: React.Dispatch<
@@ -40,7 +36,6 @@ export function useRecoveryActions({
   snapshotDirtyRef,
   showToast,
   setIsEditingOnboarding,
-  setPendingMilestone,
   setSelectedDateKeyState,
   setAutoSnapshotCount,
   setLastAutoSnapshotAt,
@@ -51,7 +46,6 @@ export function useRecoveryActions({
       triggerCelebrationHaptic();
       dispatch({ type: 'COMPLETE_ONBOARDING', params });
       setIsEditingOnboarding(false);
-      setPendingMilestone(null);
       setSelectedDateKeyState(getTodayKey());
       showToast(
         params.preserveExistingData
@@ -63,7 +57,6 @@ export function useRecoveryActions({
     [
       dispatch,
       setIsEditingOnboarding,
-      setPendingMilestone,
       setSelectedDateKeyState,
       showToast,
     ]
@@ -81,16 +74,6 @@ export function useRecoveryActions({
     dispatch({ type: 'CANCEL_REOPENED_ONBOARDING' });
   }, [dispatch, setIsEditingOnboarding]);
 
-  const completeTutorial = useCallback(() => {
-    triggerLightHaptic();
-    dispatch({ type: 'COMPLETE_TUTORIAL' });
-  }, [dispatch]);
-
-  const openTutorial = useCallback(() => {
-    triggerLightHaptic();
-    dispatch({ type: 'OPEN_TUTORIAL' });
-  }, [dispatch]);
-
   const resetToNewUser = useCallback(() => {
     triggerLightHaptic();
     const curr = stateRef.current;
@@ -98,7 +81,6 @@ export function useRecoveryActions({
       void runSnapshotCapture(curr, 'before_restore');
     }
     const freshToday = getTodayKey();
-    setPendingMilestone(null);
     dispatch({ type: 'RESET_NEW_USER', todayKey: freshToday });
     setSelectedDateKeyState(freshToday);
     showToast('✨ Reset as a new user (₱0 saved)', false);
@@ -106,27 +88,6 @@ export function useRecoveryActions({
     dispatch,
     stateRef,
     runSnapshotCapture,
-    setPendingMilestone,
-    setSelectedDateKeyState,
-    showToast,
-  ]);
-
-  const resetDemoState = useCallback(() => {
-    triggerLightHaptic();
-    const curr = stateRef.current;
-    if (curr.hasCompletedOnboarding && curr.entries.length > 0) {
-      void runSnapshotCapture(curr, 'before_restore');
-    }
-    const freshToday = getTodayKey();
-    setPendingMilestone(null);
-    dispatch({ type: 'RESET_DEMO', todayKey: freshToday });
-    setSelectedDateKeyState(freshToday);
-    showToast('Loaded sample demo data', false);
-  }, [
-    dispatch,
-    stateRef,
-    runSnapshotCapture,
-    setPendingMilestone,
     setSelectedDateKeyState,
     showToast,
   ]);
@@ -157,7 +118,6 @@ export function useRecoveryActions({
       const d = parsedRes.data as Partial<PersistedBudgetState>;
       triggerCelebrationHaptic();
       setIsEditingOnboarding(false);
-      setPendingMilestone(null);
       dispatch({ type: 'RESTORE_BACKUP', data: d });
       setSelectedDateKeyState(getTodayKey());
       showToast('✅ Backup restored successfully!', true);
@@ -168,7 +128,6 @@ export function useRecoveryActions({
       stateRef,
       runSnapshotCapture,
       setIsEditingOnboarding,
-      setPendingMilestone,
       setSelectedDateKeyState,
       showToast,
     ]
@@ -209,10 +168,7 @@ export function useRecoveryActions({
       completeOnboarding,
       reopenOnboarding,
       cancelReopenedOnboarding,
-      completeTutorial,
-      openTutorial,
       resetToNewUser,
-      resetDemoState,
       exportBackupJsonString,
       markBackupExported,
       importBackupJsonString,
@@ -224,10 +180,7 @@ export function useRecoveryActions({
       completeOnboarding,
       reopenOnboarding,
       cancelReopenedOnboarding,
-      completeTutorial,
-      openTutorial,
       resetToNewUser,
-      resetDemoState,
       exportBackupJsonString,
       markBackupExported,
       importBackupJsonString,

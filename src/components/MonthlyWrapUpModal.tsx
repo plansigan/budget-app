@@ -34,7 +34,7 @@ const MonthlyWrapUpModalContent: React.FC<MonthlyWrapUpModalProps> = ({
 }) => {
   const { shade, privacyMode } = useThemePrefs();
   const { settings, entries } = useDailyBudget();
-  const { monthlySaved, streakDays, disciplineScore, treats, sinkingFunds } =
+  const { monthlySaved, streakDays, treats, sinkingFunds } =
     useGoals();
 
   const report = useMemo(
@@ -46,7 +46,6 @@ const MonthlyWrapUpModalContent: React.FC<MonthlyWrapUpModalProps> = ({
             monthlySaved,
             entries,
             streakDays,
-            disciplineScore,
             treats,
             sinkingFunds,
             privacyMode,
@@ -57,7 +56,6 @@ const MonthlyWrapUpModalContent: React.FC<MonthlyWrapUpModalProps> = ({
       monthlySaved,
       entries,
       streakDays,
-      disciplineScore,
       treats,
       sinkingFunds,
       privacyMode,
@@ -182,12 +180,12 @@ const MonthlyWrapUpModalContent: React.FC<MonthlyWrapUpModalProps> = ({
                 style={[styles.statBox, { backgroundColor: shade.heroSurface }]}
               >
                 <Text style={[styles.statLabel, { color: shade.heroMuted }]}>
-                  STREAK & SCORE
+                  STREAK
                 </Text>
                 <View style={styles.inlineRow}>
                   <AppIcon name="zap" size={15} color="#FBBF24" />
                   <Text style={[styles.statVal, { color: shade.heroText }]}>
-                    {report.streakDays}d • {report.disciplineScore}
+                    {report.streakDays}d
                   </Text>
                 </View>
               </View>

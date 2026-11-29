@@ -3,6 +3,7 @@ import {
   CreditCardAccount,
   TransactionEntry,
 } from '../../types/budget';
+import { applyAutoPaydayCreditIfDue } from '../autoPayday';
 import { getTodayKey, roundCurrency } from '../budgetMath';
 import { makeUid } from './helpers';
 import { SliceReducer } from './types';
@@ -230,11 +231,21 @@ export const handleWalletAndAccountsAction: SliceReducer = (state, action) => {
       };
     }
 
-    case 'REMOVE_BANK':
+    case 'REMOVE_BANK': {
+      const remainingBanks = state.banks.filter((b) => b.id !== action.bankId);
+      const nextPayrollSourceId =
+        state.settings.payrollSourceId === action.bankId
+          ? remainingBanks[0]?.id ?? 'cash'
+          : state.settings.payrollSourceId;
       return {
         ...state,
-        banks: state.banks.filter((b) => b.id !== action.bankId),
+        banks: remainingBanks,
+        settings:
+          nextPayrollSourceId !== state.settings.payrollSourceId
+            ? { ...state.settings, payrollSourceId: nextPayrollSourceId }
+            : state.settings,
       };
+    }
 
     case 'ADD_CREDIT_CARD': {
       const trimmed = action.name.trim();
@@ -349,7 +360,6 @@ export const handleWalletAndAccountsAction: SliceReducer = (state, action) => {
           : state.banks,
         envelopes: nextEnvelopes,
         monthlySaved: roundCurrency(state.monthlySaved + cleanSavings),
-        disciplineScore: Math.min(999, state.disciplineScore + 15),
         lastPaydayCheckInKey: targetDateKey,
         entries: [entry, ...state.entries],
       };
@@ -357,6 +367,9 @@ export const handleWalletAndAccountsAction: SliceReducer = (state, action) => {
 
     case 'DISMISS_PAYDAY_PROMPT':
       return { ...state, lastPaydayCheckInKey: action.dateKey };
+
+    case 'APPLY_AUTO_PAYDAY':
+      return applyAutoPaydayCreditIfDue(state, action.todayKey).nextState;
 
     default:
       return undefined;

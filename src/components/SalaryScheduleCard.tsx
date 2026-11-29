@@ -1,24 +1,39 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ThemeShade } from '../theme/palette';
+import { BankAccount, resolvePayrollSourceId } from '../types/budget';
 import { triggerLightHaptic } from '../utils/haptics';
 import { ScalePressable } from './AnimatedPrimitives';
+import { AppIcon } from './AppIcon';
 
 interface SalaryScheduleCardProps {
   frequency: 1 | 2;
   payday1: number;
   payday2: number;
+  banks?: BankAccount[];
+  payrollSourceId?: string;
+  autoCreditPayday?: boolean;
   shade: ThemeShade;
-  onChange: (frequency: 1 | 2, payday1: number, payday2: number) => void;
+  onChange: (
+    frequency: 1 | 2,
+    payday1: number,
+    payday2: number,
+    payrollSourceId?: string,
+    autoCreditPayday?: boolean
+  ) => void;
 }
 
 /**
- * Shared Salary Schedule selector supporting 1x or 2x monthly paydays (Day 1-31).
+ * Shared Salary Schedule selector supporting 1x or 2x monthly paydays (Day 1-31),
+ * optional designated payroll account selection, and optional auto-credit on payday.
  */
 export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
   frequency,
   payday1,
   payday2,
+  banks,
+  payrollSourceId,
+  autoCreditPayday = false,
   shade,
   onChange,
 }) => {
@@ -38,13 +53,17 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
     }
   }, [payday2, focusedField]);
 
+  const resolvedPayrollId = banks
+    ? resolvePayrollSourceId({ payrollSourceId }, banks)
+    : payrollSourceId;
+
   const handleDay1Change = (text: string) => {
     const cleaned = text.replace(/[^0-9]/g, '').slice(0, 2);
     setDay1Text(cleaned);
     const parsed = parseInt(cleaned, 10);
     if (!Number.isNaN(parsed) && parsed >= 1) {
       const clamped = Math.min(31, parsed);
-      onChange(frequency, clamped, payday2);
+      onChange(frequency, clamped, payday2, payrollSourceId, autoCreditPayday);
     }
   };
 
@@ -54,7 +73,7 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
     const parsed = parseInt(cleaned, 10);
     if (!Number.isNaN(parsed) && parsed >= 1) {
       const clamped = Math.min(31, parsed);
-      onChange(frequency, payday1, clamped);
+      onChange(frequency, payday1, clamped, payrollSourceId, autoCreditPayday);
     }
   };
 
@@ -63,7 +82,7 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
     const parsed = parseInt(day1Text, 10);
     const valid = Number.isNaN(parsed) ? 15 : Math.max(1, Math.min(31, parsed));
     setDay1Text(String(valid));
-    onChange(frequency, valid, payday2);
+    onChange(frequency, valid, payday2, payrollSourceId, autoCreditPayday);
   };
 
   const handleDay2Blur = () => {
@@ -71,7 +90,7 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
     const parsed = parseInt(day2Text, 10);
     const valid = Number.isNaN(parsed) ? 30 : Math.max(1, Math.min(31, parsed));
     setDay2Text(String(valid));
-    onChange(frequency, payday1, valid);
+    onChange(frequency, payday1, valid, payrollSourceId, autoCreditPayday);
   };
 
   return (
@@ -96,7 +115,7 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
         <ScalePressable
           onPress={() => {
             triggerLightHaptic();
-            onChange(1, payday1, payday2);
+            onChange(1, payday1, payday2, payrollSourceId, autoCreditPayday);
           }}
           style={[
             styles.freqBtn,
@@ -118,7 +137,7 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
         <ScalePressable
           onPress={() => {
             triggerLightHaptic();
-            onChange(2, payday1, payday2);
+            onChange(2, payday1, payday2, payrollSourceId, autoCreditPayday);
           }}
           style={[
             styles.freqBtn,
@@ -191,6 +210,136 @@ export const SalaryScheduleCard: React.FC<SalaryScheduleCardProps> = ({
           </View>
         )}
       </View>
+
+      {banks && (
+        <View style={styles.payrollSection}>
+          <Text style={[styles.payrollSectionLabel, { color: shade.muted }]}>
+            PAYROLL ACCOUNT
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.payrollScroll}
+          >
+            <ScalePressable
+              onPress={() => {
+                triggerLightHaptic();
+                onChange(frequency, payday1, payday2, 'cash', autoCreditPayday);
+              }}
+              style={[
+                styles.payrollPill,
+                {
+                  backgroundColor:
+                    resolvedPayrollId === 'cash' ? shade.accent : shade.surface,
+                },
+              ]}
+            >
+              <AppIcon
+                name="dollar-sign"
+                size={12}
+                color={
+                  resolvedPayrollId === 'cash' ? shade.accentText : shade.text
+                }
+              />
+              <Text
+                style={[
+                  styles.payrollPillText,
+                  {
+                    color:
+                      resolvedPayrollId === 'cash'
+                        ? shade.accentText
+                        : shade.text,
+                  },
+                ]}
+              >
+                Cash
+              </Text>
+            </ScalePressable>
+
+            {banks.map((bank) => {
+              const active = resolvedPayrollId === bank.id;
+              return (
+                <ScalePressable
+                  key={bank.id}
+                  onPress={() => {
+                    triggerLightHaptic();
+                    onChange(
+                      frequency,
+                      payday1,
+                      payday2,
+                      bank.id,
+                      autoCreditPayday
+                    );
+                  }}
+                  style={[
+                    styles.payrollPill,
+                    {
+                      backgroundColor: active ? shade.accent : shade.surface,
+                    },
+                  ]}
+                >
+                  <AppIcon
+                    name="briefcase"
+                    size={12}
+                    color={active ? shade.accentText : shade.text}
+                  />
+                  <Text
+                    style={[
+                      styles.payrollPillText,
+                      { color: active ? shade.accentText : shade.text },
+                    ]}
+                  >
+                    {bank.name}
+                  </Text>
+                </ScalePressable>
+              );
+            })}
+          </ScrollView>
+
+          <ScalePressable
+            onPress={() => {
+              triggerLightHaptic();
+              onChange(
+                frequency,
+                payday1,
+                payday2,
+                resolvedPayrollId,
+                !autoCreditPayday
+              );
+            }}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: autoCreditPayday }}
+            style={[
+              styles.autoCreditRow,
+              { backgroundColor: shade.surface, borderColor: shade.border },
+            ]}
+          >
+            <View
+              style={[
+                styles.checkBox,
+                {
+                  backgroundColor: autoCreditPayday
+                    ? shade.positive
+                    : shade.card,
+                  borderColor: autoCreditPayday ? shade.positive : shade.border,
+                },
+              ]}
+            >
+              {autoCreditPayday && (
+                <AppIcon name="check" size={12} color="#FFFFFF" />
+              )}
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.autoCreditTitle, { color: shade.text }]}>
+                Auto-credit on payday
+              </Text>
+              <Text style={[styles.autoCreditSub, { color: shade.muted }]}>
+                Automatically deposit expected salary into this account on payday
+              </Text>
+            </View>
+          </ScalePressable>
+        </View>
+      )}
     </View>
   );
 };
@@ -248,5 +397,54 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '800',
     textAlign: 'center',
+  },
+  payrollSection: {
+    gap: 8,
+    paddingTop: 2,
+  },
+  payrollSectionLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.7,
+  },
+  payrollScroll: {
+    gap: 7,
+  },
+  payrollPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+  },
+  payrollPillText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  autoCreditRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+  },
+  checkBox: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 1.4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  autoCreditTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  autoCreditSub: {
+    fontSize: 10,
+    lineHeight: 14,
   },
 });

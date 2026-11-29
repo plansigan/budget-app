@@ -64,11 +64,8 @@ export const SettingsAndBackupSection: React.FC<SettingsAndBackupSectionProps> =
       const {
         markBackupExported,
         captureAutoSnapshotNow,
-        simulateMidnightSplit,
         reopenOnboarding,
-        openTutorial,
         resetToNewUser,
-        resetDemoState,
         exportBackupJsonString,
       } = useBudgetActions();
 
@@ -363,23 +360,25 @@ export const SettingsAndBackupSection: React.FC<SettingsAndBackupSectionProps> =
               { backgroundColor: shade.card, borderColor: shade.border },
             ]}
           >
-            <ScalePressable
-              onPress={() => (onOpenFaq ? onOpenFaq() : openTutorial())}
-              style={[styles.groupedRow, { borderBottomColor: shade.border }]}
-            >
-              <View style={styles.rowLeft}>
-                <AppIcon name="help-circle" size={16} color={shade.dopamine} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={[styles.rowTitle, { color: shade.dopamine }]}>
-                    App Guide & FAQ
-                  </Text>
-                  <Text style={[styles.rowSub, { color: shade.muted }]}>
-                    How every feature works & common questions
-                  </Text>
+            {onOpenFaq && (
+              <ScalePressable
+                onPress={onOpenFaq}
+                style={[styles.groupedRow, { borderBottomColor: shade.border }]}
+              >
+                <View style={styles.rowLeft}>
+                  <AppIcon name="help-circle" size={16} color={shade.dopamine} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={[styles.rowTitle, { color: shade.dopamine }]}>
+                      Help & FAQ
+                    </Text>
+                    <Text style={[styles.rowSub, { color: shade.muted }]}>
+                      How every feature works & common questions
+                    </Text>
+                  </View>
                 </View>
-              </View>
-              <AppIcon name="chevron-right" size={17} color={shade.muted} />
-            </ScalePressable>
+                <AppIcon name="chevron-right" size={17} color={shade.muted} />
+              </ScalePressable>
+            )}
 
             <ScalePressable
               onPress={reopenOnboarding}
@@ -389,43 +388,6 @@ export const SettingsAndBackupSection: React.FC<SettingsAndBackupSectionProps> =
                 <AppIcon name="sliders" size={16} color={shade.text} />
                 <Text style={[styles.rowTitle, { color: shade.text }]}>
                   Re-do Setup Questions
-                </Text>
-              </View>
-              <AppIcon name="chevron-right" size={17} color={shade.muted} />
-            </ScalePressable>
-
-            <ScalePressable
-              onPress={simulateMidnightSplit}
-              style={[styles.groupedRow, { borderBottomColor: shade.border }]}
-            >
-              <View style={styles.rowLeft}>
-                <AppIcon name="moon" size={16} color={shade.text} />
-                <Text style={[styles.rowTitle, { color: shade.text }]}>
-                  Test 50/50 Midnight Split
-                </Text>
-              </View>
-              <AppIcon name="chevron-right" size={17} color={shade.muted} />
-            </ScalePressable>
-
-            <ScalePressable
-              onPress={() => {
-                triggerLightHaptic();
-                onRequestConfirm({
-                  title: 'Load Demo Data?',
-                  message:
-                    'This will replace your current budget, accounts, and logs with sample demo data. An automatic recovery snapshot is saved beforehand.',
-                  confirmLabel: 'Load Demo',
-                  destructive: true,
-                  icon: 'star',
-                  onConfirm: resetDemoState,
-                });
-              }}
-              style={[styles.groupedRow, { borderBottomColor: shade.border }]}
-            >
-              <View style={styles.rowLeft}>
-                <AppIcon name="star" size={16} color={shade.text} />
-                <Text style={[styles.rowTitle, { color: shade.text }]}>
-                  Load Sample Demo Data
                 </Text>
               </View>
               <AppIcon name="chevron-right" size={17} color={shade.muted} />
